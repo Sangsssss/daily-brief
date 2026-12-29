@@ -57,7 +57,7 @@ export async function nowGame(date){
   const g=pool[0]||null;if(g){used[g.app]=date;wr('state/games.json',used,1)}
   wr('state/pool.json',pool);return g}
 if(process.argv[1]?.endsWith('collect.mjs')){
-  const date=process.argv[2]||kst();if(rd('state/pending.json',{}).date===date&&!process.argv.includes('--force')){console.log('오늘 이미 수집함');process.exit(0)}
+  const date=process.argv.find(a=>/^\d{4}-\d\d-\d\d$/.test(a))||kst();if(rd('state/pending.json',{}).date===date&&!process.argv.includes('--force')){console.log('오늘 이미 수집함');process.exit(0)}
   const n=dayNo(date),L=rd('site/data/learn.json'),G=rd('site/data/games.json'),ko=rd('state/repo-ko.json',{});
   const[items,mk,rp,ng]=await Promise.all([news(),market(),repos(date),nowGame(date).catch(e=>(console.log('게임 건너뜀',e.message),null))]);
   if(Object.keys(items).length<9||rp.length<5)throw Error(`자료 부족: 뉴스 ${Object.keys(items).length}, 저장소 ${rp.length}`);
