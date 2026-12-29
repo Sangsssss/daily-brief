@@ -12,6 +12,7 @@ test('원문에 없는 숫자는 막는다',()=>{const o=good();o.n[0].f='99건'
 test('길이와 장수 검사',()=>{const o=good();o.n[0].t='가'.repeat(40);o.n.pop();const e=check(o,pend()).join();assert.match(e,/최대 26/);assert.match(e,/ai 2장/)});
 test('그래픽 문법',()=>{assert.equal(art('map:XXX'),null);assert.equal(art('dots:140'),null);assert.equal(art('bars:가=0'),null);assert.deepEqual(art('dots:3>7'),{k:'dots',a:3,b:7});assert.equal(art('map:CUB@-82.4,23.1:아바나').l,'아바나')});
 test('나쁜 카드는 빼고 제목 카드로 채운다',()=>{const o=good();o.n[0].f='99건';const{day}=build(pend(),o,{});assert.equal(day.news.length,9);assert.equal(day.news.filter(n=>!n.f).length,1)});
+test('지어낸 그래픽 숫자는 기본 그림으로',()=>{const o=good();o.n[0].a='bars:가=77|나=88';const{day}=build(pend(),o,{});assert.equal(day.news[0].f,'12건');assert.equal(day.news[0].a.k,'big')});
 test('요약이 없어도 9장을 발행한다',()=>{const{day}=build(pend(),null,{});assert.equal(day.news.length,9);assert.equal(day.ai,false)});
 test('지도',()=>{for(const c of['KOR','USA','RUS','CHN','SRB','JPN','ISR','NOR','SGP'])if(hasCountry(c)){const m=makeMap(c);assert.ok(m.hi.length>20,c);assert.ok(!/NaN|undefined/.test(JSON.stringify(m)),c);assert.ok(m.L.length,c+' 이름표')}});
 test('트렌딩 해석',()=>{const[r]=parseTrending('x<article class="Box-row"><h2><a href="/a/b">b</a></h2><p class="col-9 x">AI &amp; tool</p><a href="/a/b/stargazers"><svg></svg> 1,234</a><span>567 stars this week</span></article>');assert.deepEqual([r.id,r.w,r.tot,r.d],['a/b',567,1234,'AI & tool'])});

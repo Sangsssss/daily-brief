@@ -12,7 +12,7 @@ export function art(s){
   if(k==='bars'){const b=L.map(x=>/^(.{1,10})=(-?[\d,.]+)(.{0,4})$/.exec(x)).map(m=>m&&[m[1],+m[2].replace(/,/g,''),m[2]+m[3]]);return b.length>1&&b.length<5&&b.every(x=>x&&x[1]>0)?{k,b}:null}
   if(k==='flow'){const b=v.split('>').map(x=>x.trim());return b.length>1&&b.length<5&&b.every(x=>x&&x.length<15)?{k,b}:null}
   if(k==='chat')return L.length>1&&L.length<5&&L.every(x=>x.length<18)?{k,b:L}:null;
-  if(k==='cap')return v&&v.length<11?{k,v}:null;
+  if(k==='cap')return v&&v.length<15?{k,v}:null;
   return k==='chip'||k==='big'?{k}:null}
 export function check(o,pend){
   const er=[],seen=new Set(),mk=nums(JSON.stringify(pend.market||{}));
@@ -27,4 +27,5 @@ export function check(o,pend){
   return er}
 if(process.argv[1]?.endsWith('check.mjs')){
   let o;try{o=rd(process.argv[2])}catch(e){console.log('JSON 오류: '+e.message);process.exit(1)}
-  const e=check(o,rd('state/pending.json'));console.log(e.length?e.join('\n'):'ok');process.exit(e.length?1:0)}
+  const e=check(o,rd('state/pending.json')).filter(x=>!/^n\d+\.a /.test(x)); // 그래픽 오류는 발행할 때 기본 그림으로 바뀐다
+  console.log(e.length?e.join('\n'):'ok');process.exit(e.length?1:0)}

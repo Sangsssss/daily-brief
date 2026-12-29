@@ -3,9 +3,9 @@ import fs from'node:fs';import{rd,wr,ROOT}from'./lib.mjs';import{check,art}from'
 export function build(pend,o,ko){
   const day=structuredClone(pend.day),bad=o?check(o,pend):[];
   if(o)Object.assign(ko,Object.fromEntries((pend.needRepo||[]).filter(r=>typeof o.r?.[r]==='string').map(r=>[r,o.r[r].slice(0,24)])));
-  const cards=o?o.n.filter((x,i)=>pend.items[x.i]&&!bad.some(e=>e.startsWith('n'+i)&&!e.startsWith(`n${i}.a`)&&!/최대/.test(e))):[];
+  const cards=o?o.n.filter((x,i)=>pend.items[x.i]&&!bad.some(e=>(e.startsWith(`n${i}.`)||e.startsWith(`n${i}:`))&&!e.startsWith(`n${i}.a `)&&!/최대/.test(e))):[];
   day.news=['kr','world','ai'].flatMap(g=>{
-    const a=cards.filter(x=>pend.items[x.i].g===g).slice(0,3).map(x=>{const s=pend.items[x.i];let v=art(x.a)||{k:'big'};if(v.k==='fx'&&!pend.market?.[v.v])v={k:'big'};if(v.k==='map')v=makeMap(v.c,v.pt,v.l)||{k:'big'};
+    const a=cards.filter(x=>pend.items[x.i].g===g).slice(0,3).map(x=>{const s=pend.items[x.i];let v=!bad.some(e=>e.startsWith(`n${o.n.indexOf(x)}.a `))&&art(x.a)||{k:'big'};if(v.k==='fx'&&!pend.market?.[v.v])v={k:'big'};if(v.k==='map')v=makeMap(v.c,v.pt,v.l)||{k:'big'};
       return{g,c:x.c,f:x.f,s:x.s,t:x.t,p:x.p,w:x.w,a:v,src:s.src}});
     const used=new Set(cards.map(x=>x.i));
     for(const[i,s]of Object.entries(pend.items)){if(a.length>=3)break;if(s.g!==g||used.has(+i))continue;a.push({g,c:{kr:'국내',world:'세계',ai:'AI'}[g],f:'',s:'',t:s.t,p:'',w:'',a:{k:'big'},src:s.src})}
