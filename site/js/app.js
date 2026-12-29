@@ -1,5 +1,5 @@
-import{html,render,useState,useEffect,useRef,useCallback}from'../lib/preact.js';
-import{Art,line,NAME}from'./art.js';import{Viz}from'./viz.js';import{Demo}from'./demo.js';import{List,Item,KINDS}from'./list.js';
+import{html,render,useState,useEffect,useRef,useCallback,useMemo}from'../lib/preact.js';
+import{Art,line,NAME}from'./art.js';import{Viz}from'./viz.js';import{Demo}from'./demo.js';import{List,Item,KINDS}from'./list.js';import{quiet,over}from'./splash.js';
 import{store,sub,today,MIN,doneOf,finish,isSaved,save,note,task,streak,answer,dueList,add}from'./store.js';
 export const I=(d,s=22,w=2)=>html`<svg aria-hidden="true" width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=${w} stroke-linecap="round" stroke-linejoin="round"><path d=${d}/></svg>`;
 const AR='M5 12h14M13 6l6 6-6 6',OK='M5 12.5l4.5 4.5L19 7.5',OUT='M8 16L17 7M9 7h8v8',X='M6 6l12 12M18 6L6 18';
@@ -14,18 +14,21 @@ const lv=d=>Math.min(4,Object.keys(doneOf(d)).length);
 // 잔디: 최근 18주. 네 가지 중 몇 가지를 봤는지에 따라 진해진다.
 function Grass({cur}){const w=18,off=new Date(cur+'T00:00Z').getUTCDay(),st=add(cur,-(w-1)*7-off),C=Array.from({length:w*7},(_,i)=>add(st,i)),n=C.filter(d=>lv(d)).length;let last='';
   return html`<div class="grass" role="img" aria-label=${`최근 ${w}주 중 ${n}일 봄`}><div class="mon">${Array.from({length:w},(_,i)=>{const m=C[i*7+6].slice(5,7),t=m!==last&&i<w-1;last=m;return html`<span>${t?+m+'월':''}</span>`})}</div><div class="cells2">${C.map(d=>html`<u class=${d>cur?'fu':'g'+lv(d)+(d===cur?' now':'')}/>`)}</div></div>`}
+export function Pic({u,big,eager}){const s=small(u),[on,setOn]=useState(false),[full,setFull]=useState(false),el=useRef();useEffect(()=>{if(el.current?.complete&&el.current.naturalWidth)setOn(true)},[]);
+  useEffect(()=>{if(!big||!on||s===u||full)return;let ok=true;const i=new Image();i.src=u;i.decode().then(()=>ok&&setFull(true)).catch(()=>{});return()=>{ok=false}},[big,on]);
+  return html`<span class=${'pic2 '+(on?'on':'')}><img ref=${el} src=${full?u:s} alt="" decoding="async" loading=${eager?'eager':'lazy'} fetchpriority=${eager?'high':'auto'} onLoad=${()=>setOn(true)} onError=${()=>setOn(true)}/></span>`}
 function Home({D,L,O,W,go,open}){
-  const dn=doneOf(D.date),cur=Object.keys(MIN).find(k=>!dn[k]),used=Object.keys(MIN).reduce((a,k)=>a+(dn[k]?MIN[k]:0),0),m=D.market?.krw,l=m&&line(m,158,300,28,76),t=g=>D.news.find(n=>n.g===g)?.t||'',ck=k=>dn[k]&&I(OK,17,3),top=D.repos[0];
+  const dn=doneOf(D.date),cur=Object.keys(MIN).find(k=>!dn[k]),used=Object.keys(MIN).reduce((a,k)=>a+(dn[k]?MIN[k]:0),0),m=D.market?.krw,l=m&&line(m,146,246,28,76),t=g=>D.news.find(n=>n.g===g)?.t||'',ck=k=>dn[k]&&I(OK,17,3),top=D.repos[0];
   return html`<main class="home">
   <header><h1>${md(D.date)}</h1><div class="when"><span>${dow(D.date)} <b>${cur?ALL-used+'분 남음':'오늘 끝'}</b></span><button type="button" onClick=${open} aria-label="기록 열기"><i class="wk">${Array.from({length:7},(_,k)=>html`<u class=${'g'+lv(add(D.date,k-6))}/>`)}</i>기록</button></div></header>
   <div class="day"><div class="ruler" aria-hidden="true"><svg viewBox=${`0 0 44 ${ALL*4}`} preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d=${Array.from({length:ALL*4+1},(_,i)=>`M${i%4?32:24} ${i}H40`).join('')}/></svg>${TICK.map(n=>html`<span style=${`top:${n/ALL*100}%`}>${n}</span>`)}<i style=${`height:${used/ALL*100}%`}/></div>
   <div class="blocks">
-    <button type="button" class="b blue" style="flex-grow:4" onClick=${()=>go('news',0)}>${l&&html`<svg class="spark" aria-hidden="true" viewBox="0 0 322 164" preserveAspectRatio="xMaxYMin meet"><defs><linearGradient id="fh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C60FF"/><stop offset="1" stop-color="#2036F5"/></linearGradient></defs><path d=${l.d+'L300 112L158 112Z'} fill="url(#fh)"/><path class="draw" pathLength="1" d=${l.d} fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="300" cy=${l.Y(m.p.at(-1))} r="4.5" fill="#fff"/></svg>`}
+    <button type="button" class="b blue" style="flex-grow:4" onClick=${()=>go('news',0)}>${l&&html`<svg class="spark" aria-hidden="true" viewBox="0 0 322 164" preserveAspectRatio="xMaxYMin meet"><defs><linearGradient id="fh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C60FF"/><stop offset="1" stop-color="#2036F5"/></linearGradient></defs><path d=${l.d+'L246 112L146 112Z'} fill="url(#fh)"/><path class="draw" pathLength="1" d=${l.d} fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="246" cy=${l.Y(m.p.at(-1))} r="4.5" fill="#fff"/></svg>`}
       <span class="lb"><b>뉴스</b>${l&&html`<small>원/달러 ${m.last.toLocaleString('en-US')}</small>`}${dn.news?ck('news'):cur==='news'&&html`<u>${I(AR,18,2.4)}</u>`}</span><strong>${t('kr')}</strong></button>
     <button type="button" class="b tint" style="flex-grow:2" onClick=${()=>go('news',6)}><svg class="pic" aria-hidden="true" viewBox="0 0 110 76"><rect x="14" y="8" width="120" height="96" rx="8" fill="#2036F5"/><path d="M44 22h28v70H44zM75 22h28v70H75z" fill="#0C0E16"/><path d="M24 22h14v14H24zM24 40h14v14H24zM24 58h14v14H24z" fill="#AEB8FF"/><path d="M44 36h59M44 50h59M44 64h59M58 22v54M89 22v54" stroke="#3A4056"/></svg><span class="lb"><b>AI</b>${ck('news')}</span><strong class="s">${t('ai')}</strong></button>
     <button type="button" class="b gray" style="flex-grow:2" onClick=${()=>go('repo')}><svg class="pic bars" aria-hidden="true" viewBox="0 0 92 46">${D.repos.map((r,i)=>{const h=Math.max(4,r.w/top.w*46);return html`<rect x=${i*9.4} y=${46-h} width="6" height=${h} rx="2" fill=${i?'#B4B9CC':'#2036F5'}/>`})}</svg><span class="lb"><b>오픈소스</b><small>${top.n}</small>${ck('repo')}</span><strong class="s">${top.d}</strong></button>
     <button type="button" class="b gray" style="flex-grow:6" onClick=${()=>go('learn')}><svg class="pic cellp" aria-hidden="true" viewBox="0 0 150 122" preserveAspectRatio="xMaxYMid slice">${Array.from({length:63},(_,n)=>html`<rect x=${n%9*18} y=${(n/9|0)*18-4} width="15" height="15" rx="4" fill=${n%9%8===0?'#2036F5':n%9===1?'#8E9BFF':'#DFE1E8'}/>`)}</svg><span class="lb"><b>지식</b>${ck('learn')}</span><strong>${L.t}<small class="wl">${words(W,D.date,D.terms).map(w=>w.t.replace(/\(.*/,'')).join(', ')}</small></strong></button>
-    <button type="button" class="b ink" style="flex-grow:6" onClick=${()=>go('game')}><img class="cover" src=${small(src((D.now?.img||O.img)[0]))} alt="" loading="lazy"/><span class="lb"><b>게임</b>${ck('game')}</span><strong class="two1"><span>${O.t}</span>${D.now&&html`<span>${D.now.t}</span>`}</strong></button>
+    <button type="button" class="b ink" style="flex-grow:6" onClick=${()=>go('game')}><span class="cover"><${Pic} u=${src((D.now?.img||O.img)[0])} eager=${1}/></span><span class="lb"><b>게임</b>${ck('game')}</span><strong class="two1"><span>${O.t}</span>${D.now&&html`<span>${D.now.t}</span>`}</strong></button>
   </div></div></main>`}
 
 function News({D,at,go}){
@@ -37,9 +40,9 @@ function News({D,at,go}){
   const s=N[p].src;
   return html`<main class="news"><div class="tabs">${G.map(([g,l],i)=>html`<button type="button" aria-pressed=${N[p].g===g} onClick=${()=>setP(i*3)}><span>${[0,1,2].map(k=>html`<i class=${i*3+k<=p?'on':''}/>`)}</span>${l}</button>`)}</div>
   <div class="rail" onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${up}><div class="track" ref=${tr} style=${`transform:translateX(calc(${-p}*(var(--cw) + 10px)))`}>
-  ${N.map((n,i)=>html`<article class=${`card ${n.g} ${n.f?'':'plain'}`} aria-hidden=${i!==p} inert=${i!==p}><div class="ch"><b>${n.c}</b><${Mark} x=${{k:D.date+n.t,t:n.t,u:n.src[0][1],d:D.date}}/></div>
+  ${N.map((n,i)=>html`<article class=${`card ${n.g} ${n.f?'':'plain'}`} aria-hidden=${i!==p} inert=${i!==p}>${Math.abs(i-p)<2&&html`<div class="ch"><b>${n.c}</b><${Mark} x=${{k:D.date+n.t,t:n.t,u:n.src[0][1],d:D.date}}/></div>
     ${n.f&&html`<div class=${'fig '+(/[가-힣]/.test(n.f)?'ko ':'')+(n.f.length>7?'long':'')}>${n.f}</div><div class="sub">${n.s}</div>`}<div class="pic"><${Art} a=${n.a} m=${D.market} t=${n.t}/></div>
-    <div class="tx"><h2>${n.t}</h2>${n.p&&html`<p>${n.p}</p>`}</div>${n.w&&html`<div class="why"><small>그래서</small>${n.w}</div>`}</article>`)}</div></div>
+    <div class="tx"><h2>${n.t}</h2>${n.p&&html`<p>${n.p}</p>`}</div>${n.w&&html`<div class="why"><small>그래서</small>${n.w}</div>`}`}</article>`)}</div></div>
   <div class="act"><button type="button" class="rd" aria-label="이전" disabled=${!p} onClick=${()=>to(p-1)}>${I('M14.5 5.5L8 12l6.5 6.5')}</button><span class="srcs">${s.map(x=>html`<a href=${x[1]} target="_blank" rel="noreferrer">${x[0]}${I(OUT,15,2.2)}</a>`)}</span><button type="button" class="pill" onClick=${()=>to(p+1)}>${p<N.length-1?'다음':'오픈소스'}${I(AR,18,2.2)}</button></div></main>`}
 
 const Av=({r,s})=>html`<img class="av" src=${`https://github.com/${r.o}.png?size=120`} width=${s} height=${s} alt="" loading="lazy"/>`;
@@ -54,39 +57,41 @@ function Sheet({open,close,label,children}){useEffect(()=>{if(!open)return;const
 
 export function Quiz({l,review}){const[a,setA]=useState(null),ord=useRef([0,1,2].sort((x,y)=>{const h=n=>{let s=7;for(const c of l.id+l.o[n])s=(s*33+c.charCodeAt(0))>>>0;return s};return h(x)-h(y)})).current;
   return html`<div class="quiz">${review&&html`<small>${l.t}</small>`}<h2>${l.q}</h2>${ord.map(i=>html`<button type="button" class=${a===null?'':i===l.a?'ok':i===a?'no':''} disabled=${a!==null&&a!==i} onClick=${()=>{if(a!==null)return;setA(i);answer(l.id,i===l.a)}}><span>${l.o[i]}</span>${a!==null&&(i===l.a?'정답':i===a?'오답':'')}</button>`)}${a!==null&&html`<p>${l.why}</p>`}</div>`}
+// 보이는 곳을 먼저 그리고 나머지는 바로 다음에 그린다.
+function Later({children}){const[on,setOn]=useState(false);useEffect(()=>{let b;const a=requestAnimationFrame(()=>{b=setTimeout(()=>setOn(true),90)});return()=>{cancelAnimationFrame(a);clearTimeout(b)}},[]);return on?children:null}
 const Sec=({t,children})=>html`<section class="sec"><h2>${t}</h2>${children}</section>`;
 const Pts=({v})=>html`<ol class="pts">${v.map(([t,d],i)=>html`<li><i>${i+1}</i><b>${t}</b><span>${d}</span></li>`)}</ol>`;
 function Iv({v}){const[o,setO]=useState(false);return html`<div class="iv"><b>${v[0]}</b>${o?html`<p>${v[1]}</p>`:html`<button type="button" onClick=${()=>setO(true)}>답 보기</button>`}</div>`}
-export function Tech({D,L,all,next,solo}){const[due]=useState(()=>dueList().filter(id=>id!==L.id&&!id.startsWith('t:')).map(id=>all.find(l=>l.id===id)).filter(Boolean).slice(0,3));
+export function Tech({D,L,all,next,solo}){const due=useMemo(()=>dueList().filter(id=>id!==L.id&&!id.startsWith('t:')).map(id=>all.find(l=>l.id===id)).filter(Boolean).slice(0,3),[all.length]);
   return html`<div class="rowh"><small>${L.f}</small><${Mark} x=${{k:'l:'+L.id,t:L.t,s:L.f,l:L.id,d:D.date}}/></div><h1 class="h xl">${L.t}</h1><p class="lead2">${L.p}</p><${Viz} key=${L.id} v=${L.viz}/>
-  ${L.how&&html`<div class="in"><${Sec} t="작동 원리"><ol class="steps">${L.how.map((x,i)=>html`<li><i>${i+1}</i>${x}</li>`)}</ol><//>
+  ${L.how&&html`<${Later}><div class="in"><${Sec} t="작동 원리"><ol class="steps">${L.how.map((x,i)=>html`<li><i>${i+1}</i>${x}</li>`)}</ol><//>
   <${Sec} t="핵심 용어"><dl class="terms">${L.term.map(([t,d])=>html`<dt>${t}</dt><dd>${d}</dd>`)}</dl><//>
   <${Sec} t="코드로 보기"><pre class="src" tabindex="0">${L.code}</pre><//>
   <${Sec} t="게임에서는"><p>${L.use}</p><//>
   <${Sec} t="언제 쓸까"><div class="yn"><p><small>쓸 때</small>${L.yes}</p><p class="n"><small>피할 때</small>${L.no}</p></div><//>
   <${Sec} t="자주 하는 실수"><ul>${L.mis.map(x=>html`<li class="warn">${x}</li>`)}</ul><//>
-  <${Sec} t="면접에서 묻는다면"><${Iv} key=${L.id} v=${L.iv}/><//></div>`||html`<p class="use"><b>게임에서는</b> ${L.use}</p>`}
+  <${Sec} t="면접에서 묻는다면"><${Iv} key=${L.id} v=${L.iv}/><//></div><//>`||html`<p class="use"><b>게임에서는</b> ${L.use}</p>`}
   <${Quiz} key=${'q'+L.id} l=${L}/>${!solo&&due.length>0&&html`<h3>다시 풀기</h3>${due.map(l=>html`<${Quiz} key=${l.id} l=${l} review=${1}/>`)}`}${!solo&&html`<button type="button" class="wide" onClick=${next}>용어 3개 보기${I(AR,18,2.2)}</button>`}`}
 
 // 하루 3개: 그래픽, 움직임, 코드에서 하나씩.
 export const CAT={G:'그래픽',M:'움직임',C:'코드와 시스템'};
 const words=(W,d,ids)=>{const r=(ids||[]).map(i=>W.find(w=>w.id===i)).filter(Boolean);if(r.length)return r;const n=Math.round((Date.parse(d)-Date.parse('2026-12-29'))/864e5);return['G','M','C'].map(g=>{const a=W.filter(w=>w.g===g);return a[((n%a.length)+a.length)%a.length]})};
-export const ask=(w,W)=>{const a=W.filter(x=>x.g===w.g),i=a.indexOf(w);return{id:'t:'+w.id,t:'용어',q:`“${w.d}” 무엇일까?`,o:[w.t,a[(i+7)%a.length].t,a[(i+13)%a.length].t],a:0,why:`${w.t}(${w.en}). ${w.see}`}};
+export const ask=w=>({id:'t:'+w.id,t:'용어',q:`“${w.d}” 무엇일까?`,o:[w.t,...w.alt],a:0,why:`${w.t}(${w.en}). ${w.see}`});
 function Copy({t}){const[ok,setOk]=useState(false);return html`<button type="button" class="copy" onClick=${async()=>{try{await navigator.clipboard.writeText(t);setOk(true);setTimeout(()=>setOk(false),1600)}catch{}}}>${ok?'복사됨':'복사'}</button>`}
 export function Word({w,d}){return html`<article class="word"><div class="rowh"><small>${CAT[w.g]}</small><${Mark} x=${{k:'w:'+w.id,t:w.t,s:w.en,w:w.id,d}}/></div><h2>${w.t}<small>${w.en}</small></h2><${Demo} d=${w.demo}/><p class="def">${w.d}</p><p class="see"><b>알아보는 법</b> ${w.see}</p>
   <div class="say"><p class="bad"><small>막연한 말</small>${w.bad}</p><div class="good"><div><small>AI에게 정확히</small><${Copy} t=${w.good}/></div><p>${w.good}</p></div></div>
   <p class="lab">조절 값</p><div class="chips">${w.knob.map(k=>html`<span>${k}</span>`)}</div><p class="lab">헷갈리는 말</p><p class="see"><b>${w.no[0]}</b>${' '}${w.no[1]}</p></article>`}
-function Words({D,W,go}){const T=words(W,D.date,D.terms),[due]=useState(()=>dueList().filter(i=>i.startsWith('t:')).map(i=>W.find(w=>'t:'+w.id===i)).filter(w=>w&&!T.includes(w)).slice(0,3));
-  return html`${T.map(w=>html`<${Word} key=${w.id} w=${w} d=${D.date}/>`)}<h3>확인</h3>${T.map(w=>html`<${Quiz} key=${'q'+w.id} l=${ask(w,W)}/>`)}${due.length>0&&html`<h3>다시 풀기</h3>${due.map(w=>html`<${Quiz} key=${'d'+w.id} l=${ask(w,W)}/>`)}`}
-  <button type="button" class="wide" onClick=${()=>{finish(D.date,'learn');go('game')}}>게임으로${I(AR,18,2.2)}</button>`}
+function Words({D,W,go}){const T=words(W,D.date,D.terms),due=useMemo(()=>dueList().filter(i=>i.startsWith('t:')).map(i=>W.find(w=>'t:'+w.id===i)).filter(w=>w&&!T.some(x=>x.id===w.id)).slice(0,3),[W.length]);
+  return html`${T.slice(0,1).map(w=>html`<${Word} key=${w.id} w=${w} d=${D.date}/>`)}<${Later}>${T.slice(1).map(w=>html`<${Word} key=${w.id} w=${w} d=${D.date}/>`)}<h3>확인</h3>${T.map(w=>html`<${Quiz} key=${'q'+w.id} l=${ask(w)}/>`)}${due.length>0&&html`<h3>다시 풀기</h3>${due.map(w=>html`<${Quiz} key=${'d'+w.id} l=${ask(w)}/>`)}`}
+  <button type="button" class="wide" onClick=${()=>{finish(D.date,'learn');go('game')}}>게임으로${I(AR,18,2.2)}</button><//>`}
 const ListBtn=({on})=>html`<button type="button" class="lbtn" onClick=${on}>${I('M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',19,2.2)}목록</button>`;
 let learnTab=0;
 function Learn({D,L,all,W,go}){const[t,setT]=useState(learnTab),el=useRef(),to=n=>{learnTab=n;setT(n);el.current?.scrollTo(0,0)};
   return html`<main class="pad learn" ref=${el}><div class="bar"><${Seg} o=${['기술','용어 3개']} i=${t} set=${to}/><${ListBtn} on=${()=>go('list',0,t?'word':'tech')}/></div>${t?html`<${Words} D=${D} W=${W} go=${go}/>`:html`<div class="tech"><${Tech} D=${D} L=${L} all=${all} next=${()=>to(1)}/></div>`}</main>`}
 
 function Shots({g,zoom}){const[i,setI]=useState(0),el=useRef();
-  return html`<div class="shots" ref=${el} onScroll=${e=>setI(Math.round(e.target.scrollLeft/e.target.clientWidth))}>${g.img.map((x,k)=>html`<button type="button" aria-label=${`${g.t} 화면 ${k+1} 크게 보기`} onClick=${()=>zoom(k)}><img src=${src(x)} alt="" loading=${k?'lazy':'eager'}/></button>`)}</div>
-  <div class="thumbs">${g.img.map((x,k)=>html`<button type="button" aria-label=${`화면 ${k+1}`} aria-pressed=${k===i} onClick=${()=>el.current.scrollTo({left:k*el.current.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}><img src=${small(src(x))} alt="" loading="lazy"/></button>`)}</div>`}
+  return html`<div class="shots" ref=${el} onScroll=${e=>{const n=Math.round(e.target.scrollLeft/e.target.clientWidth);if(n!==i)setI(n)}}>${g.img.map((x,k)=>html`<button type="button" aria-label=${`${g.t} 화면 ${k+1} 크게 보기`} onClick=${()=>zoom(k)}><${Pic} u=${src(x)} big=${k===i} eager=${k<2}/></button>`)}</div>
+  <div class="thumbs">${g.img.map((x,k)=>html`<button type="button" aria-label=${`화면 ${k+1}`} aria-pressed=${k===i} onClick=${()=>el.current.scrollTo({left:k*el.current.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}><${Pic} u=${small(src(x))}/></button>`)}</div>`}
 function Zoom({g,at,close}){const[i,setI]=useState(at),n=g.img.length,[wide,setWide]=useState(true);useEffect(()=>{const k=e=>{if(e.key==='Escape')close();if(e.key==='ArrowRight')setI(x=>(x+1)%n);if(e.key==='ArrowLeft')setI(x=>(x+n-1)%n)};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
   return html`<div class="zoom" role="dialog" aria-label="크게 보기"><img src=${src(g.img[i])} alt="" class=${wide?'':'tall'} onLoad=${e=>setWide(e.target.naturalWidth>=e.target.naturalHeight)} onClick=${()=>setI((i+1)%n)}/><button type="button" class="x" aria-label="닫기" onClick=${close}>${I(X)}</button><span>${i+1}/${n}</span></div>`}
 export function GameView({g,D,bar,end}){const[z,setZ]=useState(null),k='g:'+(g.id||g.app),pc=g.pos>0;
@@ -95,14 +100,14 @@ export function GameView({g,D,bar,end}){const[z,setZ]=useState(null),k='g:'+(g.i
   <div class="gb"><div class="chips">${(g.gen||[]).slice(0,3).map(x=>html`<span class="g">${x}</span>`)}${(g.tag||[]).map(x=>html`<span>${x}</span>`)}${g.dif&&html`<span>구현 난이도 ${g.dif[0]}</span>`}</div>
   <p class="lead">${g.p}</p><dl><dt>만든 곳</dt><dd>${g.by}</dd>${g.team&&html`<dt>개발</dt><dd>${g.team}</dd>`}${g.why&&html`<dt>뜬 이유</dt><dd>${g.why}</dd>`}</dl>
   <div class="links">${g.app&&html`<a href=${'https://store.steampowered.com/app/'+g.app} target="_blank" rel="noreferrer">스팀${I(OUT,15,2.2)}</a>`}<a href=${'https://www.youtube.com/results?search_query='+encodeURIComponent((g.en||g.t)+' gameplay')} target="_blank" rel="noreferrer">플레이 영상${I(OUT,15,2.2)}</a></div>
-  ${g.sys&&html`<${Sec} t="기본 시스템"><ul>${g.sys.map(x=>html`<li>${x}</li>`)}</ul><//>`}
+  <${Later}>${g.sys&&html`<${Sec} t="기본 시스템"><ul>${g.sys.map(x=>html`<li>${x}</li>`)}</ul><//>`}
   ${g.loop&&html`<${Sec} t="코어 루프"><div class="loop">${g.loop.map((x,j)=>html`<div><b>${[30,5,1][j]}<small>${['초','분','시간'][j]}</small></b><span>${x}</span></div>`)}</div><//>`}
   ${g.core&&html`<${Sec} t="고유 시스템과 설계 의도"><${Pts} v=${g.core}/><//>`}
   ${g.con&&html`<${Sec} t="아쉬운 점"><ul>${[].concat(g.con).map(x=>html`<li class="warn">${x}</li>`)}</ul><//>`}
   ${g.from&&html`<${Sec} t="계보"><div class="tree2"><p><small>앞선 게임</small>${g.from}</p><i/><p class="me">${g.t}</p><i/><p><small>이어진 흐름</small>${g.to}</p></div><//>`}
   ${g.uni&&html`<${Sec} t="유니티로 만든다면"><${Pts} v=${g.uni}/>${g.dif&&html`<div class="yn" style="margin-top:16px"><p><small>난이도 ${g.dif[0]}</small>${g.dif.slice(3)}</p></div>`}<//>`}
   ${g.take&&html`<${Sec} t="내 게임에 가져올 것"><p>${g.take}</p><//>`}
-  ${g.task&&html`<div class="mission"><h2>미니 과제</h2><p>${g.task}</p><button type="button" aria-pressed=${!!store().task?.[k]} onClick=${()=>task(k,g.t)}>${store().task?.[k]?html`${I(OK,18,2.6)}해봤음`:'해봤음으로 표시'}</button></div>`}</div>
+  ${g.task&&html`<div class="mission"><h2>미니 과제</h2><p>${g.task}</p><button type="button" aria-pressed=${!!store().task?.[k]} onClick=${()=>task(k,g.t)}>${store().task?.[k]?html`${I(OK,18,2.6)}해봤음`:'해봤음으로 표시'}</button></div>`}<//></div>
   ${g.q&&html`<div class="think"><label for="note">${g.q}</label><textarea id="note" rows="2" placeholder="떠오른 생각" value=${store().note[k]?.v||''} onInput=${e=>note(k,g.t,e.target.value)}/></div>`}
   <div class="end">${end}</div>${z!==null&&html`<${Zoom} g=${g} at=${z} close=${()=>setZ(null)}/>`}</main>`}
 function Game({D,O,go}){const list=[O,D.now].filter(Boolean),[i,setI]=useState(0),last=i===list.length-1;
@@ -119,15 +124,18 @@ const route=()=>{let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch
 function App(){
   const[,tick]=useState(0),[B,setB]=useState(null),[D,setD]=useState(null),[err,setErr]=useState(false),[pg,setPg]=useState(route),[box,setBox]=useState(false),last=useRef('');
   useEffect(()=>sub(()=>tick(x=>x+1)),[]);
-  const load=useCallback(async()=>{try{const[idx,learn,games,terms,arc]=await Promise.all(['index','learn','games','terms','archive'].map(f=>J(`data/${f}.json`)));setB({idx,learn,games,terms,arc});if(idx[0]!==last.current){last.current=idx[0];setD(await J(`data/days/${idx[0]}.json`))}setErr(false)}catch{setErr(true)}},[]);
+  const libs=useRef(null),lib=()=>libs.current??=Promise.all(['learn','games','terms'].map(f=>J(`data/${f}.json`))).then(([learn,games,terms])=>setB(b=>({...b,learn,games,terms,full:1}))).catch(()=>{libs.current=null});
+  const load=useCallback(async()=>{try{const h=await J('data/home.json');new Image().src=small(src((h.day.now||h.games[0]).img[0]));await quiet;if(h.idx[0]!==last.current){last.current=h.idx[0];libs.current=null;setB(h);setD(h.day)}setErr(false)}catch{setErr(true)}},[]);
+  useEffect(()=>{over.then(()=>setTimeout(()=>lib(),900))},[]);
   useEffect(()=>{load();const v=()=>document.visibilityState==='visible'&&load(),h=()=>setPg(p=>{const r=route();return r.s===p.s&&r.arg===p.arg?p:r});document.addEventListener('visibilitychange',v);addEventListener('hashchange',h);return()=>{document.removeEventListener('visibilitychange',v);removeEventListener('hashchange',h)}},[]);
-  const go=(s,at=0,arg='')=>{setPg({s,at,arg});const h='#'+s+(arg&&'/'+arg);if(location.hash!==h)location.hash=h};
-  useEffect(()=>{if(B&&D||err)requestAnimationFrame(()=>dispatchEvent(new Event('tick-ready')))},[!!(B&&D),err]);
+  const go=(s,at=0,arg='')=>{if(arg)lib();setPg({s,at,arg});const h='#'+s+(arg&&'/'+arg);if(location.hash!==h)location.hash=h};
+  useEffect(()=>{if(!(B&&D||err))return;const go2=()=>requestAnimationFrame(()=>dispatchEvent(new Event('tick-ready'))),i=document.querySelector('.cover img');if(!i)return go2();const t=setTimeout(go2,700);i.decode().catch(()=>{}).then(()=>{clearTimeout(t);go2()})},[!!(B&&D),err]);
   if(!B||!D)return html`<div class="wait">${err?html`<b>불러오지 못함</b><button type="button" class="pill" onClick=${load}>다시 시도</button>`:html`<i/><i/><i/>`}</div>`;
+  const need=pg.arg&&!B.full;if(need)lib();
   const L=B.learn.find(l=>l.id===D.learn)||B.learn[0],O=B.games.find(g=>g.id===D.old)||B.games[0],P={home:Home,news:News,repo:Repo,learn:Learn,game:Game,list:List,item:Item}[pg.s],tab=pg.arg?(/^(game|[gn]\/)/.test(pg.arg)?'game':'learn'):pg.s;
-  return html`<${P} key=${D.date+pg.s+pg.arg} D=${D} L=${L} O=${O} B=${B} all=${B.learn} W=${B.terms} kind=${pg.arg} arg=${pg.arg} at=${pg.at} go=${go} open=${()=>setBox(true)}/>
+  return html`${need?html`<main class="wait"><i/><i/><i/></main>`:html`<${P} key=${D.date+pg.s+pg.arg} D=${D} L=${L} O=${O} B=${B} all=${B.learn} W=${B.terms} kind=${pg.arg} arg=${pg.arg} at=${pg.at} go=${go} open=${()=>setBox(true)}/>`}
   <nav aria-label="메뉴">${NAV.map(([s,l,d])=>html`<button type="button" aria-current=${s===tab?'page':'false'} onClick=${()=>go(s)}><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d=${d}/></svg>${l}</button>`)}</nav>
-  <${Box} open=${box} close=${()=>setBox(false)} idx=${B.idx} cur=${D.date} pick=${async d=>{try{setD(await J(`data/days/${d}.json`));setBox(false);go('home')}catch{}}} item=${k=>{setBox(false);go('item',0,k)}}/>`}
+  <${Box} open=${box} close=${()=>setBox(false)} idx=${B.idx} cur=${D.date} pick=${async d=>{try{await lib();setD(await J(`data/days/${d}.json`));setBox(false);go('home')}catch{}}} item=${k=>{setBox(false);go('item',0,k)}}/>`}
 export{md};
 render(html`<${App}/>`,document.getElementById('app'));
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');

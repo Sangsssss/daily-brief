@@ -1,6 +1,6 @@
 // 목록과 지난 글 보기.
 import{html,useState,useEffect,useRef}from'../lib/preact.js';
-import{Tech,Word,Quiz,GameView,Seg,CAT,ask,I,md,small,src,J}from'./app.js';
+import{Tech,Word,Quiz,GameView,Seg,CAT,ask,I,md,small,src,J,Pic}from'./app.js';
 export const KINDS={tech:'기술',word:'용어',game:'게임'};
 const BACK='M14.5 5.5L8 12l6.5 6.5',mem={},z=s=>s.toLowerCase().replace(/\s/g,'');
 const meta=(g,w)=>({t:g.t,s:[g.y,...(g.gen||[]).slice(0,2)].filter(Boolean).join(' · '),c:[w,...(g.gen||[])],x:[g.en,g.p,g.by].join(),im:g.img?.[0]});
@@ -15,10 +15,10 @@ export function List({kind,B,go}){
   return html`<main class="pad list2" ref=${el} onScroll=${e=>{m.y=e.target.scrollTop}}><div class="back"><button type="button" onClick=${()=>go(kind==='game'?'game':'learn')}>${I(BACK,20,2.2)}오늘</button></div><h1 class="h">${KINDS[kind]} 목록</h1>
   <${Seg} o=${['나온 것 '+A.filter(x=>day[x.k]).length,'전체 '+A.length]} i=${m.all} set=${i=>set({all:i})}/><input type="search" aria-label=${KINDS[kind]+' 찾기'} placeholder="이름이나 느낌으로 찾기" value=${m.q} onInput=${e=>set({q:e.target.value})}/>
   <div class="filt">${['',...cats].map(c=>html`<button type="button" key=${c} aria-pressed=${m.f===c} onClick=${()=>set({f:c})}>${c||'모두'}</button>`)}</div>
-  ${r.length?r.map(x=>html`<button type="button" key=${x.k} class="li" onClick=${()=>go('item',0,x.k)}>${x.im&&html`<img src=${small(src(x.im))} alt="" loading="lazy"/>`}<span><b>${x.t}</b><small>${x.s}</small></span>${day[x.k]&&html`<em>${md(day[x.k])}</em>`}</button>`):html`<p class="none">${kind==='game'&&!N?'불러오는 중':m.all||q||m.f?'맞는 것이 없음':'아직 없음'}</p>`}</main>`}
+  ${r.length?r.map(x=>html`<button type="button" key=${x.k} class="li" onClick=${()=>go('item',0,x.k)}>${x.im&&html`<${Pic} u=${small(src(x.im))}/>`}<span><b>${x.t}</b><small>${x.s}</small></span>${day[x.k]&&html`<em>${md(day[x.k])}</em>`}</button>`):html`<p class="none">${kind==='game'&&!N?'불러오는 중':m.all||q||m.f?'맞는 것이 없음':'아직 없음'}</p>`}</main>`}
 export function Item({arg,B,D,go}){
   const[c,...r]=arg.split('/'),id=r.join('/'),[N,setN]=useState(null),kind={l:'tech',w:'word'}[c]||'game';useEffect(()=>{if(c==='n')J('data/now.json').then(n=>setN(n[id]||0)).catch(()=>setN(0))},[]);
   const bk=()=>go('list',0,kind),bar=html`<div class="back"><button type="button" onClick=${bk}>${I(BACK,20,2.2)}목록</button></div>`,btn=html`<button type="button" class="wide" onClick=${bk}>목록으로</button>`,by=a=>a.find(x=>x.id===id),x=c==='l'?by(B.learn):c==='w'?by(B.terms):c==='g'?by(B.games):N;
   if(!x)return html`<main class="pad">${bar}<p class="none">${c==='n'&&N===null?'불러오는 중':'찾을 수 없음'}</p></main>`;
   if(kind==='game')return html`<${GameView} g=${x} D=${D} bar=${bar} end=${btn}/>`;
-  return html`<main class="pad learn">${bar}${c==='l'?html`<div class="tech"><${Tech} D=${D} L=${x} all=${B.learn} solo=${1}/></div>`:html`<div class="only"><${Word} w=${x} d=${D.date}/><${Quiz} l=${ask(x,B.terms)}/></div>`}${btn}</main>`}
+  return html`<main class="pad learn">${bar}${c==='l'?html`<div class="tech"><${Tech} D=${D} L=${x} all=${B.learn} solo=${1}/></div>`:html`<div class="only"><${Word} w=${x} d=${D.date}/><${Quiz} l=${ask(x)}/></div>`}${btn}</main>`}

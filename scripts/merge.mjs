@@ -17,7 +17,8 @@ export function build(pend,o,ko){
 export function archive(){
   const ds=fs.readdirSync(new URL('site/data/days/',ROOT)).filter(x=>/^\d{4}-\d\d-\d\d\.json$/.test(x)).map(x=>x.slice(0,10)).sort().reverse(),T=rd('site/data/terms.json'),now=rd('site/data/now.json',{});
   const a=ds.map(d=>{const x=rd(`site/data/days/${d}.json`);if(x.now){const{about,...n}=x.now;if(n.core||!now[n.app])now[n.app]=n}return{d,learn:x.learn,terms:x.terms||words(T,d),old:x.old,now:x.now?.app||0}});
-  wr('site/data/now.json',now);wr('site/data/archive.json',a);wr('site/data/index.json',ds)}
+  wr('site/data/now.json',now);wr('site/data/archive.json',a);wr('site/data/index.json',ds);
+  const day=rd(`site/data/days/${ds[0]}.json`),by=(f,id)=>rd('site/data/'+f+'.json').find(x=>x.id===id);wr('site/data/home.json',{idx:ds,arc:a,day,learn:[by('learn',day.learn)],games:[by('games',day.old)],terms:a[0].terms.map(t=>T.find(x=>x.id===t))})}
 if(process.argv[1]?.endsWith('merge.mjs')){
   if(process.argv[2]==='--archive'){archive();process.exit(0)}
   const pend=rd('state/pending.json'),f=process.argv[2],file=`site/data/days/${pend.date}.json`,prev=rd(file,null);
