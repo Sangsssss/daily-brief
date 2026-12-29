@@ -1,5 +1,5 @@
 // 요약 결과 검사. 숫자는 원문에 있는 것만 통과시킨다.
-import{rd,nums}from'./lib.mjs';import{hasCountry}from'./map.mjs';
+import{rd,nums}from'./lib.mjs';import{hasCountry}from'./map.mjs';import{GEN}from'./check-deep.mjs';
 const LIM={c:5,f:10,s:24,t:26,p:110,w:56},over=n=>Math.ceil(n*1.2); // 20%까지는 넘어가 준다
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 export const KINDS=['fx','dots','map','bars','flow','chat','chip','cap','big'];
@@ -23,7 +23,8 @@ export function check(o,pend){
     const a=art(x.a);if(!a)er.push(`${at}.a 형식 오류: ${x.a}`);else if(['bars','dots'].includes(a.k))for(const n of nums(x.a))if(!ok.has(n))er.push(`${at}.a 숫자 ${n} 원문에 없음`)});
   for(const g of['kr','world','ai']){const c=o.n.filter(x=>pend.items[x.i]?.g===g).length;if(c!==3)er.push(`${g} ${c}장, 3장이어야 함`)}
   for(const r of pend.needRepo||[])if(typeof o.r?.[r]!=='string'||o.r[r].length>24)er.push(`r.${r} 필요, 최대 18자`);
-  if(pend.needGame)for(const[k,m]of[['p',60],['y',70],['k',45],['q',45]])if(typeof o.g?.[k]!=='string'||!o.g[k].trim()||o.g[k].length>over(m))er.push(`g.${k} 필요, 최대 ${m}자`);
+  if(pend.needGame){const g=o.g||{},t=(k,m)=>{if(typeof g[k]!=='string'||!g[k].trim()||g[k].length>over(m))er.push(`g.${k} 필요, 최대 ${m}자`)},l=(k,n,f)=>{if(!Array.isArray(g[k])||g[k].length!==n||!g[k].every(f))er.push(`g.${k} 형식 오류, ${n}개`)},s1=x=>typeof x==='string'&&x&&x.length<130,s2=x=>Array.isArray(x)&&x.length===2&&x.every(s1);
+    t('p',60);t('y',90);t('k',45);t('q',45);t('d',70);t('m',150);t('z',75);l('s',3,s1);l('l',3,s1);l('c',3,s2);l('u',3,s2);if(!/^[하중상]\. /.test(g.d||''))er.push('g.d 는 "중. 이유" 형식');if(!Array.isArray(g.e)||!g.e.length||!g.e.every(x=>GEN.includes(x)))er.push('g.e 장르는 '+GEN.join(' ')+' 중에서')}
   return er}
 if(process.argv[1]?.endsWith('check.mjs')){
   let o;try{o=rd(process.argv[2])}catch(e){console.log('JSON 오류: '+e.message);process.exit(1)}

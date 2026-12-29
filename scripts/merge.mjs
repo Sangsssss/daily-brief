@@ -11,7 +11,7 @@ export function build(pend,o,ko){
     for(const[i,s]of Object.entries(pend.items)){if(a.length>=3)break;if(s.g!==g||used.has(+i))continue;a.push({g,c:{kr:'국내',world:'세계',ai:'AI'}[g],f:'',s:'',t:s.t,p:'',w:'',a:{k:'big'},src:s.src})}
     return a});
   day.repos=day.repos.map(r=>({...r,d:ko[r.o+'/'+r.n]||r.d}));
-  if(pend.needGame&&o?.g&&!bad.some(e=>e.startsWith('g.')))day.now={...day.now,p:o.g.p,why:o.g.y,take:o.g.k,q:o.g.q};
+  if(pend.needGame&&o?.g&&!bad.some(e=>e.startsWith('g.')))day.now={...day.now,p:o.g.p,why:o.g.y,take:o.g.k,q:o.g.q,gen:o.g.e,sys:o.g.s,loop:o.g.l,core:o.g.c,con:[o.g.z],uni:o.g.u,dif:o.g.d,task:o.g.m};if(day.now)delete day.now.about;
   day.ai=!!o;return{day,bad}}
 if(process.argv[1]?.endsWith('merge.mjs')){
   const pend=rd('state/pending.json'),f=process.argv[2],file=`site/data/days/${pend.date}.json`,prev=rd(file,null);

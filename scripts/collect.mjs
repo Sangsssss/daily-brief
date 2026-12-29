@@ -42,11 +42,11 @@ export async function steam(id,minY=0){
   const d=(await get(`https://store.steampowered.com/api/appdetails?appids=${id}&l=koreana&cc=kr`,{json:true,tries:1,ms:8000}))[id];if(!d?.success||d.data.type!=='game')return null;const g=d.data;
   if((g.content_descriptors?.ids||[]).some(x=>[1,3,4].includes(x))||g.release_date?.coming_soon||+(/\d{4}/.exec(g.release_date?.date)||[0])[0]<minY)return null;
   const rv=(await get(`https://store.steampowered.com/appreviews/${id}?json=1&num_per_page=0&language=all&purchase_type=all`,{json:true,tries:1,ms:8000}).catch(()=>({}))).query_summary||{};
-  return{app:+id,t:g.name.replace(/[®™]/g,''),y:+(/\d{4}/.exec(g.release_date?.date)||[0])[0],rel:g.release_date?.date||'',by:(g.developers||[]).slice(0,2).join(', '),d:text(g.short_description),gen:(g.genres||[]).map(x=>x.description).slice(0,4),cat:(g.categories||[]).map(x=>x.description).filter(x=>/플레이어|협동|PvP|MMO/.test(x)).slice(0,3),pos:rv.total_reviews?Math.round(rv.total_positive/rv.total_reviews*100):0,rev:rv.total_reviews||g.recommendations?.total||0,img:(g.screenshots||[]).slice(0,5).map(s=>s.path_full.split('?')[0])}}
+  return{app:+id,t:g.name.replace(/[®™]/g,''),y:+(/\d{4}/.exec(g.release_date?.date)||[0])[0],rel:g.release_date?.date||'',by:(g.developers||[]).slice(0,2).join(', '),d:text(g.short_description),about:text(g.about_the_game).slice(0,900),gen:(g.genres||[]).map(x=>x.description).slice(0,4),cat:(g.categories||[]).map(x=>x.description).filter(x=>/플레이어|협동|PvP|MMO/.test(x)).slice(0,3),pos:rv.total_reviews?Math.round(rv.total_positive/rv.total_reviews*100):0,rev:rv.total_reviews||g.recommendations?.total||0,img:(g.screenshots||[]).slice(0,5).map(s=>s.path_full.split('?')[0])}}
 // 요즘 게임: 조건에 맞는 후보를 넉넉히 쌓아 두고 하루 하나씩 쓴다. 스팀이 막힌 날에는 쌓아 둔 것을 쓴다.
 export async function nowGame(date){
   const used=rd('state/games.json',{}),past=new Set(rd('site/data/games.json',[]).map(g=>g.app).filter(Boolean));let pool=rd('state/pool.json',[]);
-  const again=pool.find(g=>used[g.app]===date);if(again)return again;
+  const lib=rd('state/now-lib.json',{}),again=pool.find(g=>used[g.app]===date)||Object.values(lib).find(g=>used[g.app]===date);if(again)return lib[again.app]||again;
   pool=pool.filter(g=>!used[g.app]);
   if(pool.length<6)try{
     const f=await get('https://store.steampowered.com/api/featuredcategories?cc=kr&l=koreana',{json:true}),ids=[...(f.top_sellers?.items||[]),...(f.new_releases?.items||[])].map(x=>x.id);
@@ -54,7 +54,10 @@ export async function nowGame(date){
     const Y=+date.slice(0,4),tried=rd('state/tried.json',{}),c=[...new Set(ids)].filter(id=>!used[id]&&!past.has(id)&&!pool.some(g=>g.app===id)&&!(tried[id]>date)).slice(0,20),later=new Date(Date.parse(date)+30*864e5).toISOString().slice(0,10);
     for(let i=0;i<c.length;i+=4)for(const[id,s]of await Promise.all(c.slice(i,i+4).map(async id=>[id,await steam(id,Y-2).catch(()=>0)]))){if(s&&s.rev>=800&&(!s.pos||s.pos>=70)&&s.img.length>1)pool.push(s);else if(s!==0)tried[id]=later}
     wr('state/tried.json',tried)}catch(e){console.log('스팀 건너뜀',e.message)}
-  const g=pool[0]||null;if(g){used[g.app]=date;wr('state/games.json',used,1)}
+  // 갓 나온 화제작 → 원고가 있는 게임(지금 차트에 있는 것 먼저) → 나머지. 원고가 있으면 AI가 쓸 것이 없다.
+  const age=g=>{const m=/(\d{4})년 (\d+)월 (\d+)일/.exec(g.rel||'');return m?(Date.parse(date)-Date.UTC(m[1],m[2]-1,m[3]))/864e5:999},left=Object.values(lib).filter(g=>!used[g.app]),hot=new Set(pool.map(g=>g.app));
+  const pick=pool.find(g=>!lib[g.app]&&age(g)<45&&g.rev>=3000)||left.find(g=>hot.has(g.app))||left[0]||pool[0]||null;
+  if(pick){used[pick.app]=date;wr('state/games.json',used,1)}const g=pick&&(lib[pick.app]?{...lib[pick.app],...(({pos,rev})=>pos&&rev?{pos,rev}:{})(pool.find(x=>x.app===pick.app)||{})}:pick);
   wr('state/pool.json',pool);return g}
 if(process.argv[1]?.endsWith('collect.mjs')){
   const date=process.argv.find(a=>/^\d{4}-\d\d-\d\d$/.test(a))||kst();if(rd('state/pending.json',{}).date===date&&!process.argv.includes('--force')){console.log('오늘 이미 수집함');process.exit(0)}
@@ -62,12 +65,12 @@ if(process.argv[1]?.endsWith('collect.mjs')){
   const[items,mk,rp,ng]=await Promise.all([news(),market(),repos(date),nowGame(date).catch(e=>(console.log('게임 건너뜀',e.message),null))]);
   if(Object.keys(items).length<9||rp.length<5)throw Error(`자료 부족: 뉴스 ${Object.keys(items).length}, 저장소 ${rp.length}`);
   const needRepo=rp.map(r=>r.o+'/'+r.n).filter(k=>!ko[k]);
-  const day={date,market:mk,repos:rp,learn:L[mod(n,L.length)].id,old:G[mod(n,G.length)].id,now:ng&&{...ng,p:ng.d}};
-  wr('state/pending.json',{date,items,market:mk,needRepo,needGame:!!ng,day},1);
+  const day={date,market:mk,repos:rp,learn:L[mod(n,L.length)].id,old:G[mod(n,G.length)].id,now:ng&&{...ng,p:ng.p||ng.d}};
+  wr('state/pending.json',{date,items,market:mk,needRepo,needGame:!!ng&&!ng.core,day},1);
   const y=rd('site/data/index.json',[]).find(d=>d<date),yt=y?rd(`site/data/days/${y}.json`).news.map(x=>x.t):[],sec=g=>`[${g}]\n`+Object.entries(items).filter(([,x])=>x.g===g).map(([i,x])=>`${i}|${x.src.map(s=>s[0]).join(',')}|${x.text}`).join('\n');
   wr('raw/today.txt',[`날짜 ${date}`,sec('kr'),sec('world'),sec('ai'),
     '[시세] '+Object.entries(mk).map(([k,m])=>`${k} ${m.last} (${m.up?'+':'-'}${m.diff}, ${m.pct}%)`).join('; '),
     needRepo.length?'[저장소]\n'+rp.filter(r=>needRepo.includes(r.o+'/'+r.n)).map(r=>`${r.o}/${r.n}|${r.d.slice(0,90)}`).join('\n'):'',
-    ng?`[게임] ${ng.t}|${ng.by}|${ng.rel}|${ng.gen.join(',')}|${ng.cat.join(',')}|${ng.pos?`긍정 ${ng.pos}%, `:''}리뷰 ${ng.rev}|${ng.d.slice(0,220)}`:'',
+    ng&&!ng.core?`[게임] ${ng.t}|${ng.by}|${ng.rel}|${ng.gen.join(',')}|${ng.cat.join(',')}|${ng.pos?`긍정 ${ng.pos}%, `:''}리뷰 ${ng.rev}|${ng.d.slice(0,200)} ${ng.about||''}`:'',
     yt.length?'[어제 다룬 것] '+yt.join(' / '):''].filter(Boolean).join('\n')+'\n');
   console.log(date,'뉴스 묶음',Object.keys(items).length,'저장소',rp.length,'게임',ng?.t)}
