@@ -5,6 +5,7 @@ export const wr=(p,o,s)=>{const u=new URL(p,ROOT);fs.mkdirSync(new URL('./',u),{
 export const kst=(t=Date.now())=>new Date(t+9*36e5).toISOString().slice(0,10);
 export const dayNo=d=>Math.round((Date.parse(d)-Date.parse('2026-12-29'))/864e5);
 export const mod=(a,n)=>((a%n)+n)%n;
+export const words=(T,d)=>['G','M','C'].map(g=>{const a=T.filter(t=>t.g===g);return a[mod(dayNo(d),a.length)].id});
 const ENT={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',middot:'·',hellip:'…',lsquo:'‘',rsquo:'’',ldquo:'“',rdquo:'”'};
 export const unent=s=>s.replace(/&(#x?[\da-f]+|\w+);/gi,(m,e)=>e[0]==='#'?String.fromCodePoint(e[1].toLowerCase()==='x'?parseInt(e.slice(2),16):+e.slice(1)):ENT[e]??m);
 export const text=s=>unent(unent((s||'').replace(/<!\[CDATA\[|\]\]>/g,'')).replace(/<[^>]*>/g,' ')).replace(/\s+/g,' ').trim();

@@ -14,5 +14,5 @@ for(const g of out)if(g){if(!DG[g.id])bad.push('게임 상세 없음 '+g.id);Obj
 wr('site/data/games.json',out.filter(Boolean));
 // 요즘 게임 원고: 스팀 정보와 합쳐 state/now-lib.json 에 둔다
 const lib=rd('state/now-lib.json',{});for(const[id,{full,...d}]of Object.entries(DN)){let st=lib[id]?.img?.length?lib[id]:null;if(!st){st=await steam(id).catch(()=>null);await nap(700)}if(!st){bad.push('스팀 정보 없음 '+d.t);continue}lib[id]={...st,en:st.en||st.t,...d,app:+id}}
-wr('state/now-lib.json',lib,1);console.log('요즘 게임 원고',Object.keys(lib).length);console.log('지식',L.length,'게임',out.length,'그림 없음',out.filter(g=>g&&!g.img.length).map(g=>g.t));console.log(bad.join('\n')||'문제 없음');
+wr('state/now-lib.json',lib,1);{const n=rd('site/data/now.json',{});for(const k in lib){const{about,...x}=lib[k];n[k]=x}wr('site/data/now.json',n)}console.log('요즘 게임 원고',Object.keys(lib).length);console.log('지식',L.length,'게임',out.length,'그림 없음',out.filter(g=>g&&!g.img.length).map(g=>g.t));console.log(bad.join('\n')||'문제 없음');
 for(const g of out)if(g&&!g.app)console.log(g.t,g.img.map(i=>i.c).join(' | '));

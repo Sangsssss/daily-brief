@@ -1,5 +1,5 @@
 // 수집본 + AI 요약 → site/data/days/날짜.json. --fallback 은 요약 없이 제목만으로 발행한다.
-import fs from'node:fs';import{rd,wr,ROOT}from'./lib.mjs';import{check,art}from'./check.mjs';import{makeMap}from'./map.mjs';
+import fs from'node:fs';import{rd,wr,words,ROOT}from'./lib.mjs';import{check,art}from'./check.mjs';import{makeMap}from'./map.mjs';
 export function build(pend,o,ko){
   const day=structuredClone(pend.day),bad=o?check(o,pend):[];
   if(o)Object.assign(ko,Object.fromEntries((pend.needRepo||[]).filter(r=>typeof o.r?.[r]==='string').map(r=>[r,o.r[r].slice(0,24)])));
@@ -13,11 +13,17 @@ export function build(pend,o,ko){
   day.repos=day.repos.map(r=>({...r,d:ko[r.o+'/'+r.n]||r.d}));
   if(pend.needGame&&o?.g&&!bad.some(e=>e.startsWith('g.')))day.now={...day.now,p:o.g.p,why:o.g.y,take:o.g.k,q:o.g.q,gen:o.g.e,sys:o.g.s,loop:o.g.l,core:o.g.c,con:[o.g.z],uni:o.g.u,dif:o.g.d,task:o.g.m};if(day.now)delete day.now.about;
   day.ai=!!o;return{day,bad}}
+// 지금까지 나온 것의 목록과 요즘 게임 분석 모음을 다시 만든다.
+export function archive(){
+  const ds=fs.readdirSync(new URL('site/data/days/',ROOT)).filter(x=>/^\d{4}-\d\d-\d\d\.json$/.test(x)).map(x=>x.slice(0,10)).sort().reverse(),T=rd('site/data/terms.json'),now=rd('site/data/now.json',{});
+  const a=ds.map(d=>{const x=rd(`site/data/days/${d}.json`);if(x.now){const{about,...n}=x.now;if(n.core||!now[n.app])now[n.app]=n}return{d,learn:x.learn,terms:x.terms||words(T,d),old:x.old,now:x.now?.app||0}});
+  wr('site/data/now.json',now);wr('site/data/archive.json',a);wr('site/data/index.json',ds)}
 if(process.argv[1]?.endsWith('merge.mjs')){
+  if(process.argv[2]==='--archive'){archive();process.exit(0)}
   const pend=rd('state/pending.json'),f=process.argv[2],file=`site/data/days/${pend.date}.json`,prev=rd(file,null);
   if(f==='--fallback'&&prev){console.log('이미 발행됨');process.exit(0)}
   const o=f==='--fallback'?null:rd(f);if(o&&o.d!==pend.date){console.log(`날짜 불일치 ${o.d} != ${pend.date}`);process.exit(1)}
   const ko=rd('state/repo-ko.json',{}),{day,bad}=build(pend,o,ko);if(bad.length)console.log('무시한 오류:\n'+bad.join('\n'));
   wr(file,day);wr('state/repo-ko.json',ko,1);
-  wr('site/data/index.json',fs.readdirSync(new URL('site/data/days/',ROOT)).filter(x=>/^\d{4}-\d\d-\d\d\.json$/.test(x)).map(x=>x.slice(0,10)).sort().reverse());
+  archive();
   console.log('발행',pend.date,day.news.length+'장')}

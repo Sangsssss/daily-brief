@@ -1,5 +1,5 @@
 // 매일 새벽 AI 없이 도는 수집기. 뉴스 묶기, 별 증가량, 시세, 게임 정보까지 여기서 끝낸다.
-import{rd,wr,kst,dayNo,mod,get,text,parseFeed,cluster,grams,sim}from'./lib.mjs';
+import{rd,wr,kst,dayNo,mod,words,get,text,parseFeed,cluster,grams,sim}from'./lib.mjs';
 const FEEDS=[
 ['kr','뉴시스','https://www.newsis.com/RSS/politics.xml',0,'p'],['kr','뉴시스','https://www.newsis.com/RSS/economy.xml',0,'e'],['kr','경향신문','https://www.khan.co.kr/rss/rssdata/politic_news.xml',0,'p'],['kr','경향신문','https://www.khan.co.kr/rss/rssdata/economy_news.xml',0,'e'],
 ['world','뉴시스','https://www.newsis.com/RSS/international.xml'],['world','경향신문','https://www.khan.co.kr/rss/rssdata/kh_world.xml'],['world','UN News','https://news.un.org/feed/subscribe/en/news/all/rss.xml'],
@@ -65,7 +65,7 @@ if(process.argv[1]?.endsWith('collect.mjs')){
   const[items,mk,rp,ng]=await Promise.all([news(),market(),repos(date),nowGame(date).catch(e=>(console.log('게임 건너뜀',e.message),null))]);
   if(Object.keys(items).length<9||rp.length<5)throw Error(`자료 부족: 뉴스 ${Object.keys(items).length}, 저장소 ${rp.length}`);
   const needRepo=rp.map(r=>r.o+'/'+r.n).filter(k=>!ko[k]);
-  const day={date,market:mk,repos:rp,learn:L[mod(n,L.length)].id,old:G[mod(n,G.length)].id,now:ng&&{...ng,p:ng.p||ng.d}};
+  const day={date,market:mk,repos:rp,learn:L[mod(n,L.length)].id,terms:words(rd('site/data/terms.json'),date),old:G[mod(n,G.length)].id,now:ng&&{...ng,p:ng.p||ng.d}};
   wr('state/pending.json',{date,items,market:mk,needRepo,needGame:!!ng&&!ng.core,day},1);
   const y=rd('site/data/index.json',[]).find(d=>d<date),yt=y?rd(`site/data/days/${y}.json`).news.map(x=>x.t):[],sec=g=>`[${g}]\n`+Object.entries(items).filter(([,x])=>x.g===g).map(([i,x])=>`${i}|${x.src.map(s=>s[0]).join(',')}|${x.text}`).join('\n');
   wr('raw/today.txt',[`날짜 ${date}`,sec('kr'),sec('world'),sec('ai'),
