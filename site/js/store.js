@@ -6,7 +6,7 @@ export const sub=f=>(subs.add(f),()=>subs.delete(f));
 export function set(o){S={...S,...o};try{localStorage.setItem(K,JSON.stringify(S))}catch{}subs.forEach(f=>f())}
 export const add=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
 export const today=()=>new Date(Date.now()+324e5).toISOString().slice(0,10);
-export const MIN={news:6,repo:2,learn:4,game:6};
+export const MIN={news:6,repo:2,learn:6,game:6};
 export const doneOf=d=>S.done[d]||{};
 export const finish=(d,k)=>set({done:{...S.done,[d]:{...doneOf(d),[k]:1}}});
 export const isSaved=k=>S.saved.some(x=>x.k===k);

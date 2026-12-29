@@ -1,7 +1,9 @@
 // 원고 → learn.json, games.json. 게임 스크린샷 주소를 스팀·위키백과에서 찾아 붙인다.
-import L from'./learn-src.mjs';import G from'./games-src.mjs';import{wr,get,rd}from'./lib.mjs';import{steam}from'./collect.mjs';
+import L from'./learn-src.mjs';import G from'./games-src.mjs';import{wr,get,rd}from'./lib.mjs';import{steam}from'./collect.mjs';import*as W from'./terms-src.mjs';
 const deep=(...f)=>Object.assign({},...f.map(x=>rd('scripts/deep/'+x+'.json',{}))),DL=deep('learn-1','learn-2'),DG=deep('games-1','games-2','games-3'),DN=deep('now');
 const bad=[];wr('site/data/learn.json',L.map(([id,f,t,p,viz,use,q,o,a,why])=>{if(o.length!==3||!o[a]||!why)bad.push(id);if(viz.k==='toggle')for(const s of viz.s)for(const r of s[3])if(r.length!==16)bad.push(id+' '+r.length);if(!DL[id])bad.push('지식 상세 없음 '+id);return{id,f,t,p,viz,use,q,o,a,why,...DL[id]}}));
+wr('site/data/terms.json',Object.entries({G:W.G,M:W.M,C:W.C}).flatMap(([g,a])=>a.map(([id,t,en,d,see,bad,good,knob,no,demo])=>({g,id,t,en,d,see,bad,good,knob,no,demo}))));
+if(process.argv[2]==='terms')process.exit(0);
 const KEEP=/Creeper/;const old=Object.fromEntries(rd('site/data/games.json',[]).map(g=>[g.id,g])),sl=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const one=async([ref,t,en,y,by,p,why,take,q])=>{const id=sl(en),g={id,t,en,y,by,p,why,take,q,img:(old[id]?.img||[]).every(i=>typeof i==='string')?old[id]?.img||[]:[],...(typeof ref==='number'&&{app:ref})};if(p.length>60||why.length>70||take.length>45||q.length>45)bad.push(`${t} 길이 ${p.length} ${why.length} ${take.length} ${q.length}`);if(g.img.length)return g;
   if(g.app){const d=(await get(`https://store.steampowered.com/api/appdetails?appids=${ref}&l=english`,{json:true}))[ref];if(!d?.success){bad.push('스팀 없음 '+t);return g}const n=sl(d.data.name);if(!n.includes(sl(en).slice(0,8)))bad.push(`이름 확인 ${t}: ${d.data.name}`);g.img=d.data.screenshots.slice(0,6).map(s=>s.path_full.split('?')[0])}
