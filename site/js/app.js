@@ -1,6 +1,6 @@
 import{html,render,useState,useEffect,useRef,useCallback}from'../lib/preact.js';
 import{Art,line,NAME}from'./art.js';import{Viz}from'./viz.js';import{Demo}from'./demo.js';import{List,Item,KINDS}from'./list.js';
-import{store,sub,today,MIN,doneOf,finish,isSaved,save,note,task,streak,answer,dueList}from'./store.js';
+import{store,sub,today,MIN,doneOf,finish,isSaved,save,note,task,streak,answer,dueList,add}from'./store.js';
 export const I=(d,s=22,w=2)=>html`<svg aria-hidden="true" width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=${w} stroke-linecap="round" stroke-linejoin="round"><path d=${d}/></svg>`;
 const AR='M5 12h14M13 6l6 6-6 6',OK='M5 12.5l4.5 4.5L19 7.5',OUT='M8 16L17 7M9 7h8v8',X='M6 6l12 12M18 6L6 18';
 const NAV=[['home','오늘','M6 4v16M6 5h5M6 12h12M6 19h8'],['news','뉴스','M5 8.5h14v11.5H5zM7.5 4.5h9M8.5 12.5h7M8.5 16h4'],['repo','오픈소스','M12 4l2.5 5.2 5.7.8-4.1 4 1 5.7L12 17l-5.1 2.7 1-5.7-4.1-4 5.7-.8z'],['learn','지식','M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z'],['game','게임','M9 4.5h6V9h4.5v6H15v4.5H9V15H4.5V9H9z']];
@@ -10,10 +10,14 @@ export const Seg=({o,i,set,cls=''})=>html`<div class=${'seg '+cls} style=${`--n:
 const Mark=({x,cls=''})=>html`<button type="button" class=${'mark '+cls} aria-pressed=${isSaved(x.k)} aria-label=${isSaved(x.k)?'저장 취소':'저장'} onClick=${()=>save(x)}><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill=${isSaved(x.k)?'currentColor':'none'} stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6.5 4h11v16.5L12 16.2 6.5 20.5z"/></svg></button>`;
 export const src=i=>typeof i==='string'?i:i.u,small=u=>u.replace('.1920x1080.','.600x338.');
 
+const lv=d=>Math.min(4,Object.keys(doneOf(d)).length);
+// 잔디: 최근 18주. 네 가지 중 몇 가지를 봤는지에 따라 진해진다.
+function Grass({cur}){const w=18,off=new Date(cur+'T00:00Z').getUTCDay(),st=add(cur,-(w-1)*7-off),C=Array.from({length:w*7},(_,i)=>add(st,i)),n=C.filter(d=>lv(d)).length;let last='';
+  return html`<div class="grass" role="img" aria-label=${`최근 ${w}주 중 ${n}일 봄`}><div class="mon">${Array.from({length:w},(_,i)=>{const m=C[i*7+6].slice(5,7),t=m!==last&&i<w-1;last=m;return html`<span>${t?+m+'월':''}</span>`})}</div><div class="cells2">${C.map(d=>html`<u class=${d>cur?'fu':'g'+lv(d)+(d===cur?' now':'')}/>`)}</div></div>`}
 function Home({D,L,O,W,go,open}){
   const dn=doneOf(D.date),cur=Object.keys(MIN).find(k=>!dn[k]),used=Object.keys(MIN).reduce((a,k)=>a+(dn[k]?MIN[k]:0),0),m=D.market?.krw,l=m&&line(m,158,300,28,76),t=g=>D.news.find(n=>n.g===g)?.t||'',ck=k=>dn[k]&&I(OK,17,3),top=D.repos[0];
   return html`<main class="home">
-  <header><h1>${md(D.date)}</h1><button type="button" class="when" onClick=${open}><span>${dow(D.date)}${I('M7 10l5 5 5-5',16,2.4)}</span><b>${cur?ALL-used+'분 남음':'오늘 분량 끝'}</b></button></header>
+  <header><h1>${md(D.date)}</h1><div class="when"><span>${dow(D.date)} <b>${cur?ALL-used+'분 남음':'오늘 끝'}</b></span><button type="button" onClick=${open} aria-label="기록 열기"><i class="wk">${Array.from({length:7},(_,k)=>html`<u class=${'g'+lv(add(D.date,k-6))}/>`)}</i>기록</button></div></header>
   <div class="day"><div class="ruler" aria-hidden="true"><svg viewBox=${`0 0 44 ${ALL*4}`} preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d=${Array.from({length:ALL*4+1},(_,i)=>`M${i%4?32:24} ${i}H40`).join('')}/></svg>${TICK.map(n=>html`<span style=${`top:${n/ALL*100}%`}>${n}</span>`)}<i style=${`height:${used/ALL*100}%`}/></div>
   <div class="blocks">
     <button type="button" class="b blue" style="flex-grow:4" onClick=${()=>go('news',0)}>${l&&html`<svg class="spark" aria-hidden="true" viewBox="0 0 322 164" preserveAspectRatio="xMaxYMin meet"><defs><linearGradient id="fh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C60FF"/><stop offset="1" stop-color="#2036F5"/></linearGradient></defs><path d=${l.d+'L300 112L158 112Z'} fill="url(#fh)"/><path class="draw" pathLength="1" d=${l.d} fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="300" cy=${l.Y(m.p.at(-1))} r="4.5" fill="#fff"/></svg>`}
@@ -105,7 +109,7 @@ function Game({D,O,go}){const list=[O,D.now].filter(Boolean),[i,setI]=useState(0
   return html`<${GameView} key=${i} g=${list[i]} D=${D} bar=${html`<div class="bar"><${Seg} cls="glass" o=${list.map((x,j)=>j?'요즘':'과거')} i=${i} set=${setI}/><${ListBtn} on=${()=>go('list',0,'game')}/></div>`} end=${html`<button type="button" class="wide" onClick=${()=>{if(last){finish(D.date,'game');go('home')}else setI(i+1)}}>${last?'오늘 끝내기':'요즘 게임'}</button>`}/>`}
 
 function Box({open,close,idx,cur,pick,item}){const[t,setT]=useState(0),S=store(),n=streak(idx),N=Object.entries(S.note);
-  return html`<${Sheet} open=${open} close=${close} label="기록"><h2 class="bh">${n>1?n+'일째 보는 중':'기록'}</h2><${Seg} o=${['지난 날','저장','메모']} i=${t} set=${setT}/><div class="list">
+  return html`<${Sheet} open=${open} close=${close} label="기록"><h2 class="bh">기록</h2><${Grass} cur=${idx[0]}/><div class="nums gn"><div class="bl"><b>${n}일</b>연속</div><div><b>${Object.keys(S.done).length}일</b>읽은 날</div><div><b>${S.saved.length}개</b>저장</div></div><${Seg} o=${['지난 날','저장','메모']} i=${t} set=${setT}/><div class="list">
   ${t===0&&idx.slice(0,60).map(d=>html`<button type="button" aria-current=${d===cur} onClick=${()=>pick(d)}><b class="num">${md(d)}</b><span>${dow(d)}</span><span class="pips">${Object.keys(MIN).map(k=>html`<i class=${doneOf(d)[k]?'on':''}/>`)}</span></button>`)}
   ${t===1&&(S.saved.length?S.saved.map(x=>html`<div class="it"><div>${x.l||x.w||x.i?html`<button type="button" class="tl" onClick=${()=>item(x.i||(x.l?'l/'+x.l:'w/'+x.w))}>${x.t}</button>`:x.u?html`<a href=${x.u} target="_blank" rel="noreferrer">${x.t}</a>`:html`<b>${x.t}</b>`}<small>${[x.s,md(x.d)].filter(Boolean).join(', ')}</small></div><${Mark} x=${x}/></div>`):html`<p class="none">저장한 것이 없음</p>`)}
   ${t===2&&(N.length?N.map(([k,x])=>html`<div class="it"><div><small>${x.t}</small><p>${x.v}</p></div></div>`):html`<p class="none">적은 메모가 없음</p>`)}</div><//>`}
@@ -118,6 +122,7 @@ function App(){
   const load=useCallback(async()=>{try{const[idx,learn,games,terms,arc]=await Promise.all(['index','learn','games','terms','archive'].map(f=>J(`data/${f}.json`)));setB({idx,learn,games,terms,arc});if(idx[0]!==last.current){last.current=idx[0];setD(await J(`data/days/${idx[0]}.json`))}setErr(false)}catch{setErr(true)}},[]);
   useEffect(()=>{load();const v=()=>document.visibilityState==='visible'&&load(),h=()=>setPg(p=>{const r=route();return r.s===p.s&&r.arg===p.arg?p:r});document.addEventListener('visibilitychange',v);addEventListener('hashchange',h);return()=>{document.removeEventListener('visibilitychange',v);removeEventListener('hashchange',h)}},[]);
   const go=(s,at=0,arg='')=>{setPg({s,at,arg});const h='#'+s+(arg&&'/'+arg);if(location.hash!==h)location.hash=h};
+  useEffect(()=>{if(B&&D||err)requestAnimationFrame(()=>dispatchEvent(new Event('tick-ready')))},[!!(B&&D),err]);
   if(!B||!D)return html`<div class="wait">${err?html`<b>불러오지 못함</b><button type="button" class="pill" onClick=${load}>다시 시도</button>`:html`<i/><i/><i/>`}</div>`;
   const L=B.learn.find(l=>l.id===D.learn)||B.learn[0],O=B.games.find(g=>g.id===D.old)||B.games[0],P={home:Home,news:News,repo:Repo,learn:Learn,game:Game,list:List,item:Item}[pg.s],tab=pg.arg?(/^(game|[gn]\/)/.test(pg.arg)?'game':'learn'):pg.s;
   return html`<${P} key=${D.date+pg.s+pg.arg} D=${D} L=${L} O=${O} B=${B} all=${B.learn} W=${B.terms} kind=${pg.arg} arg=${pg.arg} at=${pg.at} go=${go} open=${()=>setBox(true)}/>
