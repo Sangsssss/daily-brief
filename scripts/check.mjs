@@ -1,0 +1,30 @@
+// 요약 결과 검사. 숫자는 원문에 있는 것만 통과시킨다.
+import{rd,nums}from'./lib.mjs';import{hasCountry}from'./map.mjs';
+const LIM={c:5,f:10,s:24,t:26,p:110,w:56};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+export const KINDS=['fx','dots','map','bars','flow','chat','chip','cap','big'];
+export function art(s){
+  const[k,...r]=String(s||'big').split(':'),v=r.join(':').trim();
+  const L=v.split('|').map(x=>x.trim()).filter(Boolean);
+  if(k==='fx')return['krw','kospi','nasdaq'].includes(v)?{k,v}:null;
+  if(k==='dots'){const m=/^(\d+(?:\.\d+)?)(?:>(\d+(?:\.\d+)?))?$/.exec(v);return m&&+m[1]>0&&+m[1]<=100?{k,a:+m[1],b:m[2]?+m[2]:0}:null}
+  if(k==='map'){const m=/^([A-Z]{3})(?:@(-?[\d.]+),(-?[\d.]+)(?::(.{1,10}))?)?$/.exec(v);return m&&hasCountry(m[1])?{k,c:m[1],pt:m[2]?[+m[2],+m[3]]:null,l:m[4]||''}:null}
+  if(k==='bars'){const b=L.map(x=>/^(.{1,10})=(-?[\d,.]+)(.{0,4})$/.exec(x)).map(m=>m&&[m[1],+m[2].replace(/,/g,''),m[2]+m[3]]);return b.length>1&&b.length<5&&b.every(x=>x&&x[1]>0)?{k,b}:null}
+  if(k==='flow'){const b=v.split('>').map(x=>x.trim());return b.length>1&&b.length<5&&b.every(x=>x&&x.length<15)?{k,b}:null}
+  if(k==='chat')return L.length>1&&L.length<5&&L.every(x=>x.length<18)?{k,b:L}:null;
+  if(k==='cap')return v&&v.length<11?{k,v}:null;
+  return k==='chip'||k==='big'?{k}:null}
+export function check(o,pend){
+  const er=[],seen=new Set(),mk=nums(JSON.stringify(pend.market||{}));
+  if(!o||!Array.isArray(o.n))return['n 배열이 없음'];
+  o.n.forEach((x,i)=>{const at='n'+i,src=pend.items[x.i];if(!src)return er.push(`${at}: i=${x.i} 없음`);if(seen.has(x.i))er.push(`${at}: i 중복`);seen.add(x.i);
+    for(const k in LIM){const v=x[k];if(typeof v!=='string'||!v.trim())er.push(`${at}.${k} 비어 있음`);else if(v.length>LIM[k])er.push(`${at}.${k} ${v.length}자, 최대 ${LIM[k]}`)}
+    const ok=new Set([...nums(src.text),...mk,...MON.flatMap((m,j)=>new RegExp('\\b'+m,'i').test(src.text)?[String(j+1)]:[])]);for(const k of['f','s','t','p','w'])for(const n of nums(String(x[k]||'').replace(/1위/g,'')))if(!ok.has(n))er.push(`${at}.${k} 숫자 ${n} 원문에 없음`);
+    const a=art(x.a);if(!a)er.push(`${at}.a 형식 오류: ${x.a}`);else if(['bars','dots'].includes(a.k))for(const n of nums(x.a))if(!ok.has(n))er.push(`${at}.a 숫자 ${n} 원문에 없음`)});
+  for(const g of['kr','world','ai']){const c=o.n.filter(x=>pend.items[x.i]?.g===g).length;if(c!==3)er.push(`${g} ${c}장, 3장이어야 함`)}
+  for(const r of pend.needRepo||[])if(typeof o.r?.[r]!=='string'||o.r[r].length>18)er.push(`r.${r} 필요, 최대 18자`);
+  if(pend.needGame)for(const[k,m]of[['p',60],['y',70],['k',45],['q',45]])if(typeof o.g?.[k]!=='string'||!o.g[k].trim()||o.g[k].length>m)er.push(`g.${k} 필요, 최대 ${m}자`);
+  return er}
+if(process.argv[1]?.endsWith('check.mjs')){
+  let o;try{o=rd(process.argv[2])}catch(e){console.log('JSON 오류: '+e.message);process.exit(1)}
+  const e=check(o,rd('state/pending.json'));console.log(e.length?e.join('\n'):'ok');process.exit(e.length?1:0)}

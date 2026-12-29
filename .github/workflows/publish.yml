@@ -1,0 +1,37 @@
+name: 발행
+on:
+  push:
+    branches: [main, 'claude/daily-*']
+  schedule:
+    - cron: '30 23 * * *' # 08:30 KST, 요약이 안 왔으면 제목만으로 발행
+  workflow_dispatch:
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: data }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --test
+      - name: 요약 합치기
+        env: { REF: '${{ github.ref_name }}', EVENT: '${{ github.event_name }}' }
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          case "$REF" in
+            claude/daily-*) git fetch -q origin "$REF"; git show "FETCH_HEAD:out/${REF#claude/daily-}.json" > out.json; node scripts/merge.mjs out.json ;;
+            *) if [ "$EVENT" = schedule ]; then node scripts/merge.mjs --fallback; fi ;;
+          esac
+          git add -A site/data state
+          if ! git diff --cached --quiet; then git commit -qm "발행 $(TZ=Asia/Seoul date +%F)"; git pull -q --rebase; git push -q; fi
+          case "$REF" in claude/daily-*) git push -q origin --delete "$REF" || true ;; esac
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: d
+        uses: actions/deploy-pages@v4
