@@ -1,9 +1,13 @@
-const K='brief1',base={done:{},saved:[],quiz:{},note:{},task:{},field:'game',study:'game'};
-let S;try{S={...base,...JSON.parse(localStorage.getItem(K)||'{}')}}catch{S={...base}}
+const K='brief1',base={done:{},saved:[],quiz:{},note:{},task:{},field:'game',study:'game',on:0};
+// on: 첫 질문을 마쳤는지. 질문이 생기기 전부터 쓰던 기기는 마친 것으로 본다.
+export const init=raw=>{try{const p=JSON.parse(raw||'null');return p?{...base,on:1,...p}:{...base}}catch{return{...base}}};
+let S;try{S=init(localStorage.getItem(K))}catch{S={...base}}
 const subs=new Set();
 export const store=()=>S;
 // 홈의 설정에서 고르는 분야. 고른 것은 이 기기에만 남는다.
 export const FIELD={game:['게임 개발','알고리즘, 그래픽, 타격감'],app:['앱 만들기','저장, 로그인, 배포를 AI에게 정확히 시키기']};
+// 첫 질문의 답과 추천 구성: [답, 지식, 분석]
+export const START=[['AI로 앱을 만들어 보고 싶어요','app','app'],['게임을 만들어요','game','game'],['개발을 해요','game','app'],['디자인이나 기획을 해요','app','app'],['그냥 둘러볼래요','app','app']];
 export const STUDY={game:['게임','과거 명작과 요즘 게임'],app:['앱 뜯어보기','자주 쓰는 앱이 왜 그렇게 생겼는지']};
 export const sub=f=>(subs.add(f),()=>subs.delete(f));
 export function set(o){S={...S,...o};try{localStorage.setItem(K,JSON.stringify(S))}catch{}subs.forEach(f=>f())}
