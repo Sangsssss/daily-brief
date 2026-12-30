@@ -1,10 +1,11 @@
 // 원고 → learn.json, games.json. 게임 스크린샷 주소를 스팀·위키백과에서 찾아 붙인다.
-import L from'./learn-src.mjs';import G from'./games-src.mjs';import{wr,get,rd}from'./lib.mjs';import{steam}from'./collect.mjs';import*as W from'./terms-src.mjs';import*as P from'./app-src.mjs';import Y from'./study-src.mjs';
+import L from'./learn-src.mjs';import G from'./games-src.mjs';import{wr,get,rd}from'./lib.mjs';import{steam}from'./collect.mjs';import*as W from'./terms-src.mjs';import*as P from'./app-src.mjs';import Y from'./study-src.mjs';import*as DV from'./dev-src.mjs';import*as DS from'./design-src.mjs';import MN from'./money-src.mjs';
 const deep=(...f)=>Object.assign({},...f.map(x=>rd('scripts/deep/'+x+'.json',{}))),DL=deep('learn-1','learn-2'),DG=deep('games-1','games-2','games-3'),DN=deep('now');
 const bad=[];wr('site/data/learn.json',L.map(([id,f,t,p,viz,use,q,o,a,why])=>{if(o.length!==3||!o[a]||!why)bad.push(id);if(viz.k==='toggle')for(const s of viz.s)for(const r of s[3])if(r.length!==16)bad.push(id+' '+r.length);if(!DL[id])bad.push('지식 상세 없음 '+id);return{id,f,t,p,viz,use,q,o,a,why,...DL[id]}}));
 wr('site/data/terms.json',Object.entries({G:W.G,M:W.M,C:W.C}).flatMap(([g,a])=>a.map(([id,t,en,d,see,bad,good,knob,no,demo],i)=>({g,id,t,en,d,see,bad,good,knob,no,demo,...(k=>k&&{set:k})(Object.keys(W.SET).find(k=>W.SET[k].includes(id))),alt:[a[(i+7)%a.length][1],a[(i+13)%a.length][1]]}))));
-// 앱 만들기 분야: 기술과 용어를 한 파일에 둔다. k 로 게임 개발 분야와 구분한다.
-wr('site/data/app.json',{study:Y,learn:P.L.map(([id,f,t,p,viz,use,q,o,a,why,x])=>({k:'app',id,f,t,p,viz,use,q,o,a,why,...x})),terms:Object.entries(P.T).flatMap(([g,a])=>a.map(([id,t,en,d,see,bad,good,knob,no],i)=>({k:'app',g,id,t,en,d,see,bad,good,knob,no,demo:'',alt:[a[(i+7)%a.length][1],a[(i+13)%a.length][1]]})))});
+// 게임 개발 말고 다른 분야의 원고를 한 파일에 둔다. k 가 분야 이름이다. 개발 기초의 기술 글은 learn.json 을 함께 쓴다.
+const les=(k,L)=>L.map(([id,f,t,p,viz,use,q,o,a,why,x])=>({k,id,f,t,p,viz,use,q,o,a,why,...x})),ter=(k,T)=>Object.entries(T).flatMap(([g,a])=>a.map(([id,t,en,d,see,bad,good,knob,no],i)=>({k,g,id,t,en,d,see,bad,good,knob,no,demo:'',alt:[a[(i+7)%a.length][1],a[(i+13)%a.length][1]]})));
+wr('site/data/app.json',{study:Y,learn:les('app',P.L),terms:ter('app',P.T),more:{dev:{use:DV.USE,terms:ter('dev',DV.T)},design:{learn:les('design',DS.L),terms:ter('design',DS.T)},money:MN}});
 if(process.argv[2]==='terms')process.exit(0);
 const KEEP=/Creeper/;const old=Object.fromEntries(rd('site/data/games.json',[]).map(g=>[g.id,g])),sl=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const one=async([ref,t,en,y,by,p,why,take,q])=>{const id=sl(en),g={id,t,en,y,by,p,why,take,q,img:(old[id]?.img||[]).every(i=>typeof i==='string')?old[id]?.img||[]:[],...(typeof ref==='number'&&{app:ref})};if(p.length>60||why.length>70||take.length>45||q.length>45)bad.push(`${t} 길이 ${p.length} ${why.length} ${take.length} ${q.length}`);if(g.img.length)return g;

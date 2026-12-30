@@ -5,10 +5,10 @@ let S;try{S=init(localStorage.getItem(K))}catch{S={...base}}
 const subs=new Set();
 export const store=()=>S;
 // 홈의 설정에서 고르는 분야. 고른 것은 이 기기에만 남는다.
-export const FIELD={game:['게임 개발','알고리즘, 그래픽, 타격감'],app:['앱 만들기','저장, 로그인, 배포를 AI에게 정확히 시키기']};
+export const FIELD={game:['게임 개발','알고리즘, 그래픽, 타격감'],app:['앱 만들기','AI로 만들 때 알아야 할 것'],dev:['개발 기초','네트워크, DB, 알고리즘'],design:['디자인','여백, 색, 글자의 전과 후']};
 // 첫 질문의 답과 추천 구성: [답, 지식, 분석]
-export const START=[['AI로 앱을 만들어 보고 싶어요','app','app'],['게임을 만들어요','game','game'],['개발을 해요','game','app'],['디자인이나 기획을 해요','app','app'],['그냥 둘러볼래요','app','app']];
-export const STUDY={game:['게임','과거 명작과 요즘 게임'],app:['앱 뜯어보기','자주 쓰는 앱이 왜 그렇게 생겼는지']};
+export const START=[['AI로 앱을 만들어 보고 싶어요','app','app'],['게임을 만들어요','game','game'],['개발을 해요','dev','app'],['디자인을 해요','design','app'],['기획이나 창업을 해요','app','money'],['그냥 둘러볼래요','app','app']];
+export const STUDY={game:['게임','과거 명작과 요즘 게임'],app:['앱 뜯어보기','왜 그렇게 생겼는지'],money:['돈 버는 구조','공짜 앱은 어디서 버는지']};
 export const sub=f=>(subs.add(f),()=>subs.delete(f));
 export function set(o){S={...S,...o};try{localStorage.setItem(K,JSON.stringify(S))}catch{}subs.forEach(f=>f())}
 export const add=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);

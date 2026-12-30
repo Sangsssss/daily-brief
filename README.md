@@ -12,6 +12,7 @@
 - 요약 규칙: `docs/prompt.md` (예약 작업이 매일 이 파일을 읽으므로 고치면 바로 반영)
 - 지식 원고: `scripts/learn-src.mjs`, 과거 게임 원고: `scripts/games-src.mjs`, 상세 글: `scripts/deep/` (쓰는 법은 `GUIDE.md`) → `node scripts/build-content.mjs`
 - 앱 만들기 분야 원고(기술, 용어): `scripts/app-src.mjs` → `node scripts/build-content.mjs terms`. 분야는 홈의 설정에서 고르고, 그날의 글은 화면에서 날짜로 정한다.
+- 개발 기초 원고: `scripts/dev-src.mjs`(기술 글은 게임 개발 분야와 함께 쓴다), 디자인 원고: `scripts/design-src.mjs`, 돈 버는 구조 원고(분석 탭): `scripts/money-src.mjs` → 같은 명령.
 - 앱 뜯어보기 원고(분석 탭): `scripts/study-src.mjs` → 같은 명령. 사실은 출처를 달고 해석과 나눠 쓴다. 앱 화면 사진은 쓰지 않는다.
 - 용어 원고: `scripts/terms-src.mjs` → `node scripts/build-content.mjs terms`, 움직이는 그림은 `site/js/demo.js`
 - 검사: `node --test`. 요약에 원문에 없는 숫자가 있으면 그 카드는 버린다.

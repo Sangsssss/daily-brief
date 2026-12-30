@@ -75,18 +75,20 @@ export function Tech({D,L,all,next,solo}){const due=useMemo(()=>dueList().filter
   ${L.chk&&html`<${Sec} t="확인하기"><p>${L.chk}</p><//>`}
   <${Sec} t="핵심 용어"><dl class="terms">${L.term.map(([t,d])=>html`<dt>${t}</dt><dd>${d}</dd>`)}</dl><//>
   ${L.code&&html`<${Sec} t="코드로 보기"><pre class="src" tabindex="0">${L.code}</pre><//>`}
-  <${Sec} t=${L.k==='app'?'어디에 쓰나':'게임에서는'}><p>${L.use}</p><//>
+  <${Sec} t=${L.k?'어디에 쓰나':'게임에서는'}><p>${L.use}</p><//>
   ${L.yes&&html`<${Sec} t="언제 쓸까"><div class="yn"><p><small>쓸 때</small>${L.yes}</p><p class="n"><small>피할 때</small>${L.no}</p></div><//>`}
   <${Sec} t="자주 하는 실수"><ul>${L.mis.map(x=>html`<li class="warn">${x}</li>`)}</ul><//>
   ${L.iv&&html`<${Sec} t="면접에서 묻는다면"><${Iv} key=${L.id} v=${L.iv}/><//>`}</div><//>`||html`<p class="use"><b>게임에서는</b> ${L.use}</p>`}
   <${Quiz} key=${'q'+L.id} l=${L}/>${!solo&&due.length>0&&html`<h3>다시 풀기</h3>${due.map(l=>html`<${Quiz} key=${l.id} l=${l} review=${1}/>`)}`}${!solo&&html`<button type="button" class="wide" onClick=${next}>용어 3개 보기${I(AR,18,2.2)}</button>`}`}
 
 // 하루 3개: 그래픽, 움직임, 코드에서 하나씩.
-export const CAT={G:'그래픽',M:'움직임',C:'코드와 시스템',U:'화면',D:'데이터와 서버',S:'출시와 운영'};
+export const CAT={G:'그래픽',M:'움직임',C:'코드와 시스템',U:'화면',D:'데이터와 서버',S:'출시와 운영',E:'코드 작성',N:'서버와 성능',W:'함께 일하기',X:'글자',Y:'색',Z:'배치와 부품'};
 const nth=(a,d)=>{const n=Math.round((Date.parse(d)-Date.parse('2026-12-30'))/864e5);return a[((n%a.length)+a.length)%a.length]};
-// 앱 만들기 분야는 날짜로 그날의 글을 고른다. 게임 개발 분야는 수집기가 정해 둔 것을 쓴다.
+// 다른 분야는 날짜로 그날의 글을 고른다. 게임 개발 분야는 수집기가 정해 둔 것을 쓴다.
 export const lesson=(A,d)=>nth(A,d);
-export const words=(W,d,ids)=>{const r=(ids||[]).map(i=>W.find(w=>w.id===i)).filter(Boolean);if(r.length)return r;if(W[0]?.k==='app')return['U','D','S'].map(g=>nth(W.filter(w=>w.g===g),d));const n=Math.round((Date.parse(d)-Date.parse('2026-12-29'))/864e5);return['G','M','C'].map(g=>{const a=W.filter(w=>w.g===g);return a[((n%a.length)+a.length)%a.length]})};
+// 고른 분야의 기술 글과 용어. 아직 못 받았으면 null 이고, 그동안은 게임 개발 분야를 보여 준다.
+let dev=[];const pack=(B,f)=>{const m=B.app?.more;if(f==='app')return B.app;if(f==='dev'){if(!m||B.learn.length<9)return null;if(dev[0]!==B.learn)dev=[B.learn,{learn:B.learn.filter(l=>m.dev.use[l.id]).map(l=>({...l,k:'dev',use:m.dev.use[l.id]})),terms:m.dev.terms}];return dev[1]}return m?.[f]};
+export const words=(W,d,ids)=>{const r=(ids||[]).map(i=>W.find(w=>w.id===i)).filter(Boolean);if(r.length)return r;if(W[0]?.k)return[...new Set(W.map(w=>w.g))].map(g=>nth(W.filter(w=>w.g===g),d));const n=Math.round((Date.parse(d)-Date.parse('2026-12-29'))/864e5);return['G','M','C'].map(g=>{const a=W.filter(w=>w.g===g);return a[((n%a.length)+a.length)%a.length]})};
 export const ask=w=>({id:'t:'+w.id,t:'용어',q:`“${w.d}” 무엇일까?`,o:[w.t,...w.alt],a:0,why:`${w.t}(${w.en}). ${w.see}`});
 function Copy({t}){const[ok,setOk]=useState(false);return html`<button type="button" class="copy" onClick=${async()=>{try{await navigator.clipboard.writeText(t);setOk(true);setTimeout(()=>setOk(false),1600)}catch{}}}>${ok?'복사됨':'복사'}</button>`}
 const Say=({w})=>html`<div class="say"><p class="bad"><small>막연한 말</small>${w.bad}</p><div class="good"><div><small>AI에게 정확히</small><${Copy} t=${w.good}/></div><p>${w.good}</p></div></div>`;
@@ -132,11 +134,11 @@ export function StudyView({a,D,bar,end}){const k='a:'+a.id;useCtx('game',k,a.t,a
   <${Sec} t="내 앱에 가져올 것"><p>${a.take}</p><//>
   <${Sec} t="AI에게 시키기"><${Say} w=${{bad:a.say[0],good:a.say[1]}}/><//></div>
   <div class="think"><label for="note">${a.q}</label><textarea id="note" rows="2" placeholder="떠오른 생각" value=${store().note[k]?.v||''} onInput=${e=>note(k,a.t,e.target.value)}/></div>${end}</main>`}
-function Game({D,O,A,go}){if(A)return html`<${StudyView} a=${A} D=${D} bar=${html`<div class="bar solo"><b>앱 뜯어보기</b><${ListBtn} on=${()=>go('list',0,'game')}/></div>`} end=${html`<button type="button" class="wide" onClick=${()=>{finish(D.date,'game');go('home')}}>오늘 끝내기</button>`}/>`;return html`<${Games} D=${D} O=${O} go=${go}/>`}
+function Game({D,O,A,go}){if(A)return html`<${StudyView} a=${A} D=${D} bar=${html`<div class="bar solo"><b>${STUDY[store().study][0]}</b><${ListBtn} on=${()=>go('list',0,'game')}/></div>`} end=${html`<button type="button" class="wide" onClick=${()=>{finish(D.date,'game');go('home')}}>오늘 끝내기</button>`}/>`;return html`<${Games} D=${D} O=${O} go=${go}/>`}
 function Games({D,O,go}){const list=[O,D.now].filter(Boolean),[i,setI]=useState(0),last=i===list.length-1;
   return html`<${GameView} key=${i} g=${list[i]} D=${D} bar=${html`<div class="bar"><${Seg} cls="glass" o=${list.map((x,j)=>j?'요즘':'과거')} i=${i} set=${setI}/><${ListBtn} on=${()=>go('list',0,'game')}/></div>`} end=${html`<button type="button" class="wide" onClick=${()=>{if(last){finish(D.date,'game');go('home')}else setI(i+1)}}>${last?'오늘 끝내기':'요즘 게임'}</button>`}/>`}
 
-const Pick=({t,o,v,on})=>html`<h3 class="fh">${t}</h3>${Object.entries(o).map(([k,[n,d]])=>html`<button type="button" class="fld" aria-pressed=${v===k} onClick=${()=>on(k)}><span><b>${n}</b><small>${d}</small></span>${v===k&&I(OK,20,2.6)}</button>`)}`;
+const Pick=({t,o,v,on})=>html`<h3 class="fh">${t}</h3><div class="opts">${Object.entries(o).map(([k,[n,d]])=>html`<button type="button" class="fld" aria-pressed=${v===k} onClick=${()=>on(k)}><span><b>${n}</b><small>${d}</small></span>${v===k&&I(OK,18,2.8)}</button>`)}</div>`;
 // 처음 열었을 때: 관심사를 묻고, 추천 구성을 보여 준 뒤 그 자리에서 바꿀 수 있게 한다.
 function Intro({done}){const[c,setC]=useState(null),el=useRef(),go=x=>{setC(x);el.current?.scrollTo(0,0)};
   return html`<main class="pad intro" ref=${el}>${c?html`<div class="back"><button type="button" onClick=${()=>go(null)}>${I('M14.5 5.5L8 12l6.5 6.5',20,2.2)}다시 고르기</button></div><h1 class="h xl">이렇게 준비했어요</h1><p class="lead2">뉴스와 오픈소스는 모두 함께 봅니다. 아래 두 가지는 다르게 골라도 됩니다.</p><div class="list set"><${Pick} t="지식에서 볼 것" o=${FIELD} v=${c.field} on=${k=>setC({...c,field:k})}/><${Pick} t="분석에서 볼 것" o=${STUDY} v=${c.study} on=${k=>setC({...c,study:k})}/></div><button type="button" class="wide" onClick=${()=>done(c)}>이대로 시작${I(AR,18,2.2)}</button><p class="fnote">나중에 홈의 설정에서 바꿀 수 있어요</p>`:html`<h1 class="h xl">요즘 뭘 하세요?</h1><p class="lead2">하루 20분, 관심사에 맞춰 보여 드릴게요.</p><div class="list set">${START.map(([t,field,study])=>html`<button type="button" class="fld" onClick=${()=>go({field,study})}><span><b>${t}</b></span>${I(AR,18,2.2)}</button>`)}</div>`}</main>`}
@@ -153,7 +155,7 @@ function App(){
   const[,tick]=useState(0),[B,setB]=useState(null),[D,setD]=useState(null),[err,setErr]=useState(false),[pg,setPg]=useState(route),[box,setBox]=useState(false),[cfg,setCfg]=useState(false),last=useRef('');
   useEffect(()=>sub(()=>tick(x=>x+1)),[]);
   const libs=useRef(null),lib=()=>libs.current??=Promise.all(['learn','games','terms','app'].map(f=>J(`data/${f}.json`))).then(([learn,games,terms,app])=>setB(b=>({...b,learn,games,terms,app,full:1}))).catch(()=>{libs.current=null});
-  const load=useCallback(async()=>{try{const[h,app]=await Promise.all([J('data/home.json'),store().field==='app'||store().study==='app'?J('data/app.json').catch(()=>null):null]);new Image().src=small(src((h.day.now||h.games[0]).img[0]));await quiet;const v=h.idx[0]+h.day.ai;if(v!==last.current){last.current=v;libs.current=null;setB(b=>({...h,app:app||b?.app}));setD(h.day)}setErr(false)}catch{setErr(true)}},[]);
+  const load=useCallback(async()=>{try{const[h,app]=await Promise.all([J('data/home.json'),store().field!=='game'||store().study!=='game'?J('data/app.json').catch(()=>null):null]);if(store().field==='dev')await J('data/learn.json').then(l=>{h.learn=l}).catch(()=>{});new Image().src=small(src((h.day.now||h.games[0]).img[0]));await quiet;const v=h.idx[0]+h.day.ai;if(v!==last.current){last.current=v;libs.current=null;setB(b=>({...h,app:app||b?.app}));setD(h.day)}setErr(false)}catch{setErr(true)}},[]);
   useEffect(()=>{over.then(()=>setTimeout(()=>lib(),900))},[]);
   useEffect(()=>{load();const v=()=>document.visibilityState==='visible'&&load(),h=()=>setPg(p=>{const r=route();return r.s===p.s&&r.arg===p.arg?p:r});document.addEventListener('visibilitychange',v);addEventListener('hashchange',h);return()=>{document.removeEventListener('visibilitychange',v);removeEventListener('hashchange',h)}},[]);
   const go=(s,at=0,arg='')=>{if(arg)lib();setPg({s,at,arg});const h='#'+s+(arg&&'/'+arg);if(location.hash!==h)location.hash=h};
@@ -161,8 +163,8 @@ function App(){
   if(!B||!D)return html`<div class="wait">${err?html`<b>불러오지 못함</b><button type="button" class="pill" onClick=${load}>다시 시도</button>`:html`<i/><i/><i/>`}</div>`;
   if(!store().on)return html`<${Intro} done=${c=>{lib();set({...c,on:1});go('home')}}/>`;
   const need=pg.arg&&!B.full;if(need)lib();
-  const ap=store().field==='app'&&B.app,all=[...B.learn,...(B.app?.learn||[])],aw=[...B.terms,...(B.app?.terms||[])],A=store().study==='app'&&B.app?.study?lesson(B.app.study,D.date):null,F={study:A&&B.app.study,apps:B.app?.study||[],learn:ap?ap.learn:B.learn,terms:ap?ap.terms:B.terms,app:!!ap,all,aw},L=ap?lesson(ap.learn,D.date):B.learn.find(l=>l.id===D.learn)||B.learn[0],O=B.games.find(g=>g.id===D.old)||B.games[0],P={home:Home,news:News,repo:Repo,learn:Learn,game:Game,list:List,item:Item}[pg.s],tab=pg.arg?(/^(game|[gna]\/)/.test(pg.arg)?'game':'learn'):pg.s;
-  return html`${need?html`<main class="wait"><i/><i/><i/></main>`:html`<${P} key=${D.date+pg.s+pg.arg+(ap?'a':'')+(A?'s':'')} D=${D} L=${L} O=${O} A=${A} B=${B} F=${F} all=${all} W=${F.terms} aw=${aw} setup=${()=>{lib();setCfg(true)}} kind=${pg.arg} arg=${pg.arg} at=${pg.at} go=${go} open=${()=>setBox(true)}/>`}
+  const fk=store().field,sk=store().study,mo=B.app?.more,ap=pack(B,fk),all=[...(ap?.learn||[]),...B.learn,...(B.app?.learn||[]),...(mo?.design.learn||[])],aw=[...B.terms,...(B.app?.terms||[]),...(mo?[...mo.dev.terms,...mo.design.terms]:[])],study=sk==='app'?B.app?.study:mo?.[sk],A=study?lesson(study,D.date):null,F={study,apps:[...(B.app?.study||[]),...(mo?.money||[])],sn:STUDY[sk]?.[0],learn:ap?ap.learn:B.learn,terms:ap?ap.terms:B.terms,app:ap?fk:'',all,aw},L=ap?lesson(ap.learn,D.date):B.learn.find(l=>l.id===D.learn)||B.learn[0],O=B.games.find(g=>g.id===D.old)||B.games[0],P={home:Home,news:News,repo:Repo,learn:Learn,game:Game,list:List,item:Item}[pg.s],tab=pg.arg?(/^(game|[gna]\/)/.test(pg.arg)?'game':'learn'):pg.s;
+  return html`${need?html`<main class="wait"><i/><i/><i/></main>`:html`<${P} key=${D.date+pg.s+pg.arg+(ap?fk:'')+(A?sk:'')} D=${D} L=${L} O=${O} A=${A} B=${B} F=${F} all=${all} W=${F.terms} aw=${aw} setup=${()=>{lib();setCfg(true)}} kind=${pg.arg} arg=${pg.arg} at=${pg.at} go=${go} open=${()=>setBox(true)}/>`}
   <nav aria-label="메뉴">${NAV.map(([s,l,d])=>html`<button type="button" aria-current=${s===tab?'page':'false'} onClick=${()=>go(s)}><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d=${d}/></svg>${l}</button>`)}</nav>
   <${Box} open=${box} close=${()=>setBox(false)} idx=${B.idx} cur=${D.date} pick=${async d=>{try{await lib();setD(await J(`data/days/${d}.json`));setBox(false);go('home')}catch{}}} item=${k=>{setBox(false);go('item',0,k)}}/><${Setup} open=${cfg} close=${()=>setCfg(false)}/><${Fab}/><${Chat}/>`}
 export{md};
