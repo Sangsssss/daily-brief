@@ -9,6 +9,7 @@ test('위험한 주소는 버린다',()=>assert.equal(parseFeed('<item><title>x<
 test('같은 사건 묶기',()=>{const c=cluster([{t:'유엔 안보리, 쿠바 공습 긴급회의',src:'가'},{t:'안보리 긴급회의 소집, 쿠바 공습 논의',src:'나'},{t:'닛케이 지수 상승 마감',src:'가'}]);assert.equal(c.length,2);assert.equal(c[0].src.length,2)});
 test('정상 요약은 통과',()=>assert.deepEqual(check(good(),pend()),[]));
 test('원문에 없는 숫자는 막는다',()=>{const o=good();o.n[0].f='99건';assert.match(check(o,pend())[0],/99 원문에 없음/)});
+test('영어 큰 수는 만, 억으로 바꿔 쓸 수 있다',()=>{const p=pend(),o=good();p.items[9].text='x | 18 million lines, $2.5 billion';o.n[6].f='1800만 줄';o.n[6].s='25억 달러';assert.deepEqual(check(o,p),[]);o.n[6].f='180만 줄';assert.match(check(o,p).join(),/180 원문에 없음/)});
 test('길이와 장수 검사',()=>{const o=good();o.n[0].t='가'.repeat(40);o.n.pop();const e=check(o,pend()).join();assert.match(e,/최대 26/);assert.match(e,/ai 2장/)});
 test('그래픽 문법',()=>{assert.equal(art('map:XXX'),null);assert.equal(art('dots:140'),null);assert.equal(art('bars:가=0'),null);assert.deepEqual(art('dots:3>7'),{k:'dots',a:3,b:7});assert.equal(art('map:CUB@-82.4,23.1:아바나').l,'아바나')});
 test('나쁜 카드는 빼고 제목 카드로 채운다',()=>{const o=good();o.n[0].f='99건';const{day}=build(pend(),o,{});assert.equal(day.news.length,9);assert.equal(day.news.filter(n=>!n.f).length,1)});
