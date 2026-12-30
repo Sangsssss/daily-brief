@@ -35,9 +35,9 @@ function Home({D,L,O,W,go,open}){
 function Card({n,D}){const el=useRef(),[bad,setBad]=useState(false),im=!bad&&n.im,A=html`<${Art} a=${n.a} m=${D.market} t=${n.t}/>`,
   top=html`<div class="ch"><b>${n.c}</b><${Mark} x=${{k:D.date+n.t,t:n.t,u:n.src[0][1],d:D.date}}/></div>`,num=n.f&&html`<div class=${'fig '+(/[가-힣]/.test(n.f)?'ko ':'')+(n.f.length>7?'long':'')}>${n.f}</div><div class="sub">${n.s}</div>`;
   useEffect(()=>{const b=el.current,fit=()=>{for(let i=0;i<3;i++){b.className='body'+(i?' t'+i:'');if(b.scrollHeight<=b.clientHeight+1)break}};fit();let w=0,h=0;const o=new ResizeObserver(()=>{if(b.clientWidth===w&&b.clientHeight===h)return;w=b.clientWidth;h=b.clientHeight;fit()});o.observe(b);document.fonts?.ready.then(()=>el.current&&fit());return()=>o.disconnect()},[bad]);
-  return html`<div class="body" ref=${el}>${im?html`<div class="hero"><img src=${im.u} alt=${'자료 사진: '+im.at} decoding="async" onError=${()=>setBad(true)}/>${top}<div class="hb">${num}</div></div>`:html`${top}${num}<div class="pic">${A}</div>`}
+  return html`<div class="body" ref=${el}>${im?html`<div class="hero"><img src=${im.u} alt=${'자료 사진: '+im.at} decoding="async" onError=${()=>setBad(true)}/>${top}<div class="hb">${num}</div><a class="cr" href=${im.pg} target="_blank" rel="noreferrer" aria-label=${`자료 사진: ${im.at}. ${im.by}, ${im.lic}`}>자료 사진 ${im.lic}, ${im.by}</a></div>`:html`${top}${num}<div class="pic">${A}</div>`}
     <div class="tx"><h2>${n.t}</h2>${n.p&&html`<p>${n.p}</p>`}</div>${n.w&&html`<div class="why"><small>그래서</small>${n.w}</div>`}${n.e&&html`<div class="why wd"><small>${n.e[0]}</small>${n.e[1]}</div>`}
-    ${im&&html`<a class="cr" href=${im.pg} target="_blank" rel="noreferrer">자료 사진: ${im.at}. ${im.by}, ${im.lic}</a>`}</div>`}
+    </div>`}
 function News({D,at,go}){
   const N=D.news,[p,setP]=useState(Math.min(at||0,N.length-1)),tr=useRef(),dr=useRef({});
   const to=n=>{if(n>=N.length){finish(D.date,'news');go('repo')}else if(n>=0)setP(n)};
