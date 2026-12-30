@@ -2,7 +2,7 @@ import test from'node:test';import assert from'node:assert/strict';
 import{parseFeed,cluster,nums,dayNo,mod,text}from'../scripts/lib.mjs';import{check,art}from'../scripts/check.mjs';import{build}from'../scripts/merge.mjs';import{photos}from'../scripts/photo.mjs';import{makeMap,hasCountry}from'../scripts/map.mjs';import{parseTrending}from'../scripts/collect.mjs';import{rd}from'../scripts/lib.mjs';import{game,lesson}from'../scripts/check-deep.mjs';
 const item=(g,i)=>({g,t:`제목 ${i}`,text:`제목 ${i} | 본문 1,330.3원 5.5% 12건`,src:[['가','https://a.kr/'+i]]});
 const pend=()=>({date:'2026-12-29',needRepo:[],needGame:false,market:{krw:{last:1330.3}},items:Object.fromEntries([...'kkkkwwwwaaaa'].map((c,i)=>[i+1,item({k:'kr',w:'world',a:'ai'}[c],i+1)])),day:{date:'2026-12-29',repos:[{o:'a',n:'b',d:'x'}],now:null}});
-const card=i=>({i,c:'경제',f:'12건',s:'설명',t:'제목',p:'사실이다.',w:'달라진다.',a:'big',v:['Seoul'],e:['낱말','뜻이다.']});
+const card=i=>({i,c:'경제',f:'12건',s:'설명',t:'제목',p:'사실이다.',w:'달라진다.',a:'big',v:['Seoul'],e:['낱말','뜻이다.'],k:['뭐야?','왜 그래?','언제야?']});
 const good=()=>({d:'2026-12-29',n:[1,2,3,5,6,7,9,10,11].map(card),r:{}});
 test('피드 해석',()=>{const[a]=parseFeed('<rss><item><title><![CDATA[가 &amp; 나]]></title><link>https://x.kr/1</link><description>[서울=뉴시스] 홍길동 기자 = 본문&lt;b&gt;굵게&lt;/b&gt;</description><pubDate>Tue, 29 Dec 2026 16:00:00 +0900</pubDate></item></rss>');assert.equal(a.t,'가 & 나');assert.equal(a.d,'본문 굵게');assert.ok(a.at)});
 test('위험한 주소는 버린다',()=>assert.equal(parseFeed('<item><title>x</title><link>javascript:alert(1)</link></item>').length,0));

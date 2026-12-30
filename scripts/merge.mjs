@@ -7,10 +7,10 @@ const clean=t=>t.replace(/^\s*\[[^\]]*\]\s*/,'').replace(/\s*\((종합|속보|1�
 export function build(pend,o,ko){
   const day=structuredClone(pend.day),bad=o?check(o,pend):[];
   if(o)Object.assign(ko,Object.fromEntries((pend.needRepo||[]).filter(r=>typeof o.r?.[r]==='string').map(r=>[r,o.r[r].slice(0,24)])));
-  const cards=o?o.n.filter((x,i)=>pend.items[x.i]&&!bad.some(e=>(e.startsWith(`n${i}.`)||e.startsWith(`n${i}:`))&&!/^n\d+\.[aev] /.test(e)&&!/최대/.test(e))):[];
+  const cards=o?o.n.filter((x,i)=>pend.items[x.i]&&!bad.some(e=>(e.startsWith(`n${i}.`)||e.startsWith(`n${i}:`))&&!/^n\d+\.[aevk] /.test(e)&&!/최대/.test(e))):[];
   day.news=['kr','world','ai'].flatMap(g=>{
     const a=cards.filter(x=>pend.items[x.i].g===g).slice(0,3).map(x=>{const s=pend.items[x.i];let v=!bad.some(e=>e.startsWith(`n${o.n.indexOf(x)}.a `))&&art(x.a)||{k:'big'};if(v.k==='fx'&&!pend.market?.[v.v])v={k:'big'};if(v.k==='map')v=makeMap(v.c,v.pt,v.l)||{k:'big'};
-      const ev=!bad.some(e=>e.startsWith(`n${o.n.indexOf(x)}.e `));return{g,c:x.c,f:x.f,s:x.s,t:x.t,p:x.p,w:x.w,...(ev&&x.e?.length===2&&{e:x.e}),...(Array.isArray(x.v)&&{v:x.v.filter(y=>typeof y==='string').slice(0,3)}),a:v,src:s.src}});
+      const kv=!bad.some(e=>e.startsWith(`n${o.n.indexOf(x)}.k `)),ev=!bad.some(e=>e.startsWith(`n${o.n.indexOf(x)}.e `));return{g,c:x.c,f:x.f,s:x.s,t:x.t,p:x.p,w:x.w,...(kv&&Array.isArray(x.k)&&{k:x.k}),...(ev&&x.e?.length===2&&{e:x.e}),...(Array.isArray(x.v)&&{v:x.v.filter(y=>typeof y==='string').slice(0,3)}),a:v,src:s.src}});
     const used=new Set(cards.map(x=>x.i));
     for(const[i,s]of Object.entries(pend.items).sort((x,y)=>KO.test(y[1].t)-KO.test(x[1].t))){if(a.length>=3)break;if(s.g!==g||used.has(+i))continue;a.push({g,c:{kr:'국내',world:'세계',ai:'AI'}[g],f:'',s:'',t:clean(s.t),p:lead(s),w:'',a:{k:'big'},src:s.src})}
     return a});

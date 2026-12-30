@@ -1,6 +1,6 @@
 import{html,render,useState,useEffect,useRef,useCallback,useMemo}from'../lib/preact.js';
 import{Art,line,NAME}from'./art.js';import{Viz}from'./viz.js';import{Demo}from'./demo.js';import{List,Item,KINDS}from'./list.js';import{quiet,over}from'./splash.js';
-import{Chat,Fab,AskBtn,useCtx}from'./chat.js';import{store,sub,today,MIN,doneOf,finish,isSaved,save,note,task,streak,answer,dueList,add}from'./store.js';
+import{asks}from'./ask.js';import{Chat,Fab,AskBtn,useCtx}from'./chat.js';import{store,sub,today,MIN,doneOf,finish,isSaved,save,note,task,streak,answer,dueList,add}from'./store.js';
 export const I=(d,s=22,w=2)=>html`<svg aria-hidden="true" width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=${w} stroke-linecap="round" stroke-linejoin="round"><path d=${d}/></svg>`;
 const AR='M5 12h14M13 6l6 6-6 6',OK='M5 12.5l4.5 4.5L19 7.5',OUT='M8 16L17 7M9 7h8v8',X='M6 6l12 12M18 6L6 18';
 const NAV=[['home','오늘','M6 4v16M6 5h5M6 12h12M6 19h8'],['news','뉴스','M5 8.5h14v11.5H5zM7.5 4.5h9M8.5 12.5h7M8.5 16h4'],['repo','오픈소스','M12 4l2.5 5.2 5.7.8-4.1 4 1 5.7L12 17l-5.1 2.7 1-5.7-4.1-4 5.7-.8z'],['learn','지식','M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z'],['game','게임','M9 4.5h6V9h4.5v6H15v4.5H9V15H4.5V9H9z']];
@@ -18,7 +18,7 @@ export function Pic({u,big,eager}){const s=small(u),[on,setOn]=useState(false),[
   useEffect(()=>{if(!big||!on||s===u||full)return;let ok=true;const i=new Image();i.src=u;i.decode().then(()=>ok&&setFull(true)).catch(()=>{});return()=>{ok=false}},[big,on]);
   return html`<span class=${'pic2 '+(on?'on':'')}><img ref=${el} src=${full?u:s} alt="" decoding="async" loading=${eager?'eager':'lazy'} fetchpriority=${eager?'high':'auto'} onLoad=${()=>setOn(true)} onError=${()=>setOn(true)}/></span>`}
 function Home({D,L,O,W,go,open}){
-  useCtx('home','home'+D.date,'오늘',{날짜:D.date,뉴스:D.news.map(n=>[n.t,n.p]),오픈소스:D.repos.map(r=>[r.n,r.d]),지식:[L.t,L.p],게임:[O.t,D.now?.t]});
+  useCtx('home','home'+D.date,'오늘',{날짜:D.date,뉴스:D.news.map(n=>[n.t,n.p]),오픈소스:D.repos.map(r=>[r.n,r.d]),지식:[L.t,L.p],게임:[O.t,D.now?.t]},asks.home(D,L,O));
   const dn=doneOf(D.date),cur=Object.keys(MIN).find(k=>!dn[k]),used=Object.keys(MIN).reduce((a,k)=>a+(dn[k]?MIN[k]:0),0),m=D.market?.krw,l=m&&line(m,146,246,28,76),t=g=>D.news.find(n=>n.g===g)?.t||'',ck=k=>dn[k]&&I(OK,17,3),top=D.repos[0];
   return html`<main class="home">
   <header><h1>${D.date.replace(/-/g,'.')} <span>${dow(D.date)}</span></h1><div class="when"><button type="button" onClick=${open} aria-label="기록 열기"><i class="wk">${Array.from({length:7},(_,k)=>html`<u class=${'g'+lv(add(D.date,k-6))}/>`)}</i>기록</button></div></header>
@@ -45,7 +45,7 @@ function News({D,at,go}){
   const mv=d=>{tr.current.style.transition='none';tr.current.style.transform=`translateX(calc(${-p}*(var(--cw) + 10px) + ${d}px))`};
   const down=e=>{if(e.target.closest('button,a'))return;dr.current={x:e.clientX,on:1,d:0}},move=e=>{const r=dr.current;if(!r.on)return;const d=e.clientX-r.x;if(!r.d&&Math.abs(d)<8)return;if(!r.d)try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}r.d=d;mv(d)},up=()=>{const r=dr.current;if(!r.on)return;dr.current={};tr.current.style.transition='';const n=r.d<-50?p+1:r.d>50?p-1:p;tr.current.style.transform=`translateX(calc(${-Math.max(0,Math.min(N.length-1,n))}*(var(--cw) + 10px)))`;if(n!==p)to(n)};
   useEffect(()=>{const k=e=>{if(e.key==='ArrowRight')to(p+1);if(e.key==='ArrowLeft')to(p-1)};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)});
-  const s=N[p].src;useCtx('news','n'+D.date+N[p].t,N[p].t,{...N[p],출처:s,날짜:D.date});
+  const s=N[p].src;useCtx('news','n'+D.date+N[p].t,N[p].t,{...N[p],출처:s,날짜:D.date},asks.news(N[p]));
   return html`<main class="news"><div class="tabs">${G.map(([g,l],i)=>html`<button type="button" aria-pressed=${N[p].g===g} onClick=${()=>setP(i*3)}><span>${[0,1,2].map(k=>html`<i class=${i*3+k<=p?'on':''}/>`)}</span>${l}</button>`)}</div>
   <div class="rail" onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${up}><div class="track" ref=${tr} style=${`transform:translateX(calc(${-p}*(var(--cw) + 10px)))`}>
   ${N.map((n,i)=>html`<article class=${`card ${n.g} ${n.im?'ph':n.f||n.p?'':'plain'}`} aria-hidden=${i!==p} inert=${i!==p}>${Math.abs(i-p)<2&&html`<${Card} n=${n} D=${D}/>`}</article>`)}</div></div>
@@ -53,7 +53,7 @@ function News({D,at,go}){
 
 const Av=({r,s})=>html`<img class="av" src=${`https://github.com/${r.o}.png?size=120`} width=${s} height=${s} alt="" loading="lazy"/>`;
 function Repo({D,go}){
-  const[m,setM]=useState(0),[at,setAt]=useState(null),[open,setOpen]=useState(false),pct=r=>r.w/r.tot,ord=[...D.repos].sort((a,b)=>m?pct(b)-pct(a):b.w-a.w),ps=r=>Math.max(1,Math.round(pct(r)*100))+'%',R=at??D.repos[0],k='gh:'+R.o+'/'+R.n;useCtx('repo',open?k:'gh'+D.date,open?R.n:'오픈소스 Top 10',open?{저장소:R.o+'/'+R.n,설명:R.d,이번주별:R.w,전체별:R.tot,언어:R.lang}:D.repos.map(r=>[r.o+'/'+r.n,r.d,r.w]));
+  const[m,setM]=useState(0),[at,setAt]=useState(null),[open,setOpen]=useState(false),pct=r=>r.w/r.tot,ord=[...D.repos].sort((a,b)=>m?pct(b)-pct(a):b.w-a.w),ps=r=>Math.max(1,Math.round(pct(r)*100))+'%',R=at??D.repos[0],k='gh:'+R.o+'/'+R.n;useCtx('repo',open?k:'gh'+D.date,open?R.n:'오픈소스 Top 10',open?{저장소:R.o+'/'+R.n,설명:R.d,이번주별:R.w,전체별:R.tot,언어:R.lang}:D.repos.map(r=>[r.o+'/'+r.n,r.d,r.w]),open?asks.repo(R):asks.repos(D.repos));
   return html`<main class="pad"><h1 class="h">오픈소스 Top 10</h1><${Seg} o=${['많이 늘어난','새로 뜬']} i=${m} set=${setM}/><div class="cap">${m?'전체 별 중 이번 주 비율':'7일간 늘어난 별'}</div>
   <div class="rank" style=${`height:${D.repos.length*64+20}px`}>${D.repos.map(r=>{const i=ord.indexOf(r);return html`<button type="button" class=${i?'':'top'} style=${`transform:translateY(${i?18+i*64:0}px);transition-delay:${i*18}ms`} onClick=${()=>{setAt(r);setOpen(true)}}><span class="n">${i+1}${!m&&r.mv?html`<small class=${r.mv==='new'?'new':r.mv>0?'up':'dn'}>${r.mv==='new'?'NEW':(r.mv>0?'▲':'▼')+Math.abs(r.mv)}</small>`:''}</span><${Av} r=${r} s=${42}/><span class="t"><b>${r.n}</b><small>${r.d}</small></span><strong>${m?ps(r):'+'+r.w.toLocaleString('en-US')}</strong></button>`})}</div>
   <button type="button" class="wide" onClick=${()=>{finish(D.date,'repo');go('learn')}}>지식으로${I(AR,18,2.2)}</button></main>
@@ -68,7 +68,7 @@ function Later({children}){const[on,setOn]=useState(false);useEffect(()=>{let b;
 const Sec=({t,children})=>html`<section class="sec"><h2>${t}</h2>${children}</section>`;
 const Pts=({v})=>html`<ol class="pts">${v.map(([t,d],i)=>html`<li><i>${i+1}</i><b>${t}</b><span>${d}</span></li>`)}</ol>`;
 function Iv({v}){const[o,setO]=useState(false);return html`<div class="iv"><b>${v[0]}</b>${o?html`<p>${v[1]}</p>`:html`<button type="button" onClick=${()=>setO(true)}>답 보기</button>`}</div>`}
-export function Tech({D,L,all,next,solo}){const due=useMemo(()=>dueList().filter(id=>id!==L.id&&!id.startsWith('t:')).map(id=>all.find(l=>l.id===id)).filter(Boolean).slice(0,3),[all.length]);useCtx('learn','l'+L.id,L.t,L);
+export function Tech({D,L,all,next,solo}){const due=useMemo(()=>dueList().filter(id=>id!==L.id&&!id.startsWith('t:')).map(id=>all.find(l=>l.id===id)).filter(Boolean).slice(0,3),[all.length]);useCtx('learn','l'+L.id,L.t,L,asks.tech(L));
   return html`<div class="rowh"><small>${L.f}</small><${Mark} x=${{k:'l:'+L.id,t:L.t,s:L.f,l:L.id,d:D.date}}/></div><h1 class="h xl">${L.t}</h1><p class="lead2">${L.p}</p><${Viz} key=${L.id} v=${L.viz}/>
   ${L.how&&html`<${Later}><div class="in"><${Sec} t="작동 원리"><ol class="steps">${L.how.map((x,i)=>html`<li><i>${i+1}</i>${x}</li>`)}</ol><//>
   <${Sec} t="핵심 용어"><dl class="terms">${L.term.map(([t,d])=>html`<dt>${t}</dt><dd>${d}</dd>`)}</dl><//>
@@ -87,7 +87,7 @@ function Copy({t}){const[ok,setOk]=useState(false);return html`<button type="but
 export function Word({w,d}){return html`<article class="word"><div class="rowh"><small>${CAT[w.g]}</small><${Mark} x=${{k:'w:'+w.id,t:w.t,s:w.en,w:w.id,d}}/></div><h2>${w.t}<small>${w.en}</small></h2><${Demo} d=${w.demo}/><p class="def">${w.d}</p><p class="see"><b>알아보는 법</b> ${w.see}</p>
   <div class="say"><p class="bad"><small>막연한 말</small>${w.bad}</p><div class="good"><div><small>AI에게 정확히</small><${Copy} t=${w.good}/></div><p>${w.good}</p></div></div>
   <p class="lab">조절 값</p><div class="chips">${w.knob.map(k=>html`<span>${k}</span>`)}</div><p class="lab">헷갈리는 말</p><p class="see"><b>${w.no[0]}</b>${' '}${w.no[1]}</p></article>`}
-function Words({D,W,go}){const T=words(W,D.date,D.terms);useCtx('learn','w'+D.date,'오늘의 용어',T);const due=useMemo(()=>dueList().filter(i=>i.startsWith('t:')).map(i=>W.find(w=>'t:'+w.id===i)).filter(w=>w&&!T.some(x=>x.id===w.id)).slice(0,3),[W.length]);
+function Words({D,W,go}){const T=words(W,D.date,D.terms);useCtx('learn','w'+D.date,'오늘의 용어',T,asks.words(T));const due=useMemo(()=>dueList().filter(i=>i.startsWith('t:')).map(i=>W.find(w=>'t:'+w.id===i)).filter(w=>w&&!T.some(x=>x.id===w.id)).slice(0,3),[W.length]);
   return html`${T.slice(0,1).map(w=>html`<${Word} key=${w.id} w=${w} d=${D.date}/>`)}<${Later}>${T.slice(1).map(w=>html`<${Word} key=${w.id} w=${w} d=${D.date}/>`)}<h3>확인</h3>${T.map(w=>html`<${Quiz} key=${'q'+w.id} l=${ask(w)}/>`)}${due.length>0&&html`<h3>다시 풀기</h3>${due.map(w=>html`<${Quiz} key=${'d'+w.id} l=${ask(w)}/>`)}`}
   <button type="button" class="wide" onClick=${()=>{finish(D.date,'learn');go('game')}}>게임으로${I(AR,18,2.2)}</button><//>`}
 const ListBtn=({on})=>html`<button type="button" class="lbtn" onClick=${on}>${I('M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',19,2.2)}목록</button>`;
@@ -100,7 +100,7 @@ function Shots({g,zoom}){const[i,setI]=useState(0),el=useRef();
   <div class="thumbs">${g.img.map((x,k)=>html`<button type="button" aria-label=${`화면 ${k+1}`} aria-pressed=${k===i} onClick=${()=>el.current.scrollTo({left:k*el.current.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}><${Pic} u=${small(src(x))}/></button>`)}</div>`}
 function Zoom({g,at,close}){const[i,setI]=useState(at),n=g.img.length,[wide,setWide]=useState(true);useEffect(()=>{const k=e=>{if(e.key==='Escape')close();if(e.key==='ArrowRight')setI(x=>(x+1)%n);if(e.key==='ArrowLeft')setI(x=>(x+n-1)%n)};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
   return html`<div class="zoom" role="dialog" aria-label="크게 보기"><img src=${src(g.img[i])} alt="" class=${wide?'':'tall'} onLoad=${e=>setWide(e.target.naturalWidth>=e.target.naturalHeight)} onClick=${()=>setI((i+1)%n)}/><button type="button" class="x" aria-label="닫기" onClick=${close}>${I(X)}</button><span>${i+1}/${n}</span></div>`}
-export function GameView({g,D,bar,end}){const[z,setZ]=useState(null),k='g:'+(g.id||g.app),pc=g.pos>0;useCtx('game',k,g.t,g);
+export function GameView({g,D,bar,end}){const[z,setZ]=useState(null),k='g:'+(g.id||g.app),pc=g.pos>0;useCtx('game',k,g.t,g,asks.game(g));
   return html`<main class="game" key=${k}><div class="stage">${bar}<${Shots} key=${k} g=${g} zoom=${setZ}/><div class="gt"><div><h1>${g.t}</h1><small>${[g.en&&g.en!==g.t?g.en:'',g.y].filter(Boolean).join(', ')}</small></div><${Mark} x=${{k,t:g.t,s:String(g.y),i:g.id?'g/'+g.id:'n/'+g.app,d:D.date}}/></div></div>
   ${pc&&html`<div class="nums gs"><div class="bl"><b>${g.pos}%</b>긍정 평가</div><div><b>${g.rev.toLocaleString('en-US')}</b>스팀 리뷰</div><div><b>${g.y}</b>출시</div></div>`}
   <div class="gb"><div class="chips">${(g.gen||[]).slice(0,3).map(x=>html`<span class="g">${x}</span>`)}${(g.tag||[]).map(x=>html`<span>${x}</span>`)}${g.dif&&html`<span>구현 난이도 ${g.dif[0]}</span>`}</div>
