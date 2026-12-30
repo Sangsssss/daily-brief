@@ -10,5 +10,6 @@
  "HKUDS/Vibe-Trading": "개인용 투자 에이전트",
  "0x0funky/agent-sprite-forge": "말로 만드는 2D 게임 그림",
  "NVIDIA/NOCA": "컴퓨터를 조작하는 AI 에이전트",
- "thisnick/agent-wechat": "위챗 대체 클라이언트와 API"
+ "thisnick/agent-wechat": "위챗 대체 클라이언트와 API",
+ "BaaRai/ARTEX": "AI 자율 침투 테스트 도구"
 }
