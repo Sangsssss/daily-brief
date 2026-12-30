@@ -1,10 +1,11 @@
 // 목록과 지난 글 보기.
 import{html,useState,useEffect,useRef}from'../lib/preact.js';
-import{Tech,Word,Quiz,GameView,Seg,CAT,ask,I,md,small,src,J,Pic}from'./app.js';
+import{useCtx}from'./chat.js';import{Tech,Word,Quiz,GameView,Seg,CAT,ask,I,md,small,src,J,Pic}from'./app.js';
 export const KINDS={tech:'기술',word:'용어',game:'게임'};
 const BACK='M14.5 5.5L8 12l6.5 6.5',mem={},z=s=>s.toLowerCase().replace(/\s/g,'');
 const meta=(g,w)=>({t:g.t,s:[g.y,...(g.gen||[]).slice(0,2)].filter(Boolean).join(' · '),c:[w,...(g.gen||[])],x:[g.en,g.p,g.by].join(),im:g.img?.[0]});
 export function List({kind,B,go}){
+  useCtx(kind==='game'?'game':'learn','list'+kind,KINDS[kind]+' 목록',{목록:KINDS[kind]});
   const m=mem[kind]??={q:'',f:'',all:0,y:0},[,up]=useState(0),[N,setN]=useState(null),el=useRef(),set=o=>{Object.assign(m,o);up(x=>x+1)};
   useEffect(()=>{if(kind==='game')J('data/now.json').then(setN).catch(()=>setN({}))},[]);
   useEffect(()=>{if(el.current)el.current.scrollTop=m.y},[N]);
@@ -19,6 +20,7 @@ export function List({kind,B,go}){
 export function Item({arg,B,D,go}){
   const[c,...r]=arg.split('/'),id=r.join('/'),[N,setN]=useState(null),kind={l:'tech',w:'word'}[c]||'game';useEffect(()=>{if(c==='n')J('data/now.json').then(n=>setN(n[id]||0)).catch(()=>setN(0))},[]);
   const bk=()=>go('list',0,kind),bar=html`<div class="back"><button type="button" onClick=${bk}>${I(BACK,20,2.2)}목록</button></div>`,btn=html`<button type="button" class="wide" onClick=${bk}>목록으로</button>`,by=a=>a.find(x=>x.id===id),x=c==='l'?by(B.learn):c==='w'?by(B.terms):c==='g'?by(B.games):N;
+  useCtx(kind==='game'?'game':'learn',(x?'i':'x')+arg,x?.t||'글',x||{});
   if(!x)return html`<main class="pad">${bar}<p class="none">${c==='n'&&N===null?'불러오는 중':'찾을 수 없음'}</p></main>`;
   if(kind==='game')return html`<${GameView} g=${x} D=${D} bar=${bar} end=${btn}/>`;
   return html`<main class="pad learn">${bar}${c==='l'?html`<div class="tech"><${Tech} D=${D} L=${x} all=${B.learn} solo=${1}/></div>`:html`<div class="only"><${Word} w=${x} d=${D.date}/><${Quiz} l=${ask(x)}/></div>`}${btn}</main>`}
