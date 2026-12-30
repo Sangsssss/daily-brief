@@ -1,8 +1,11 @@
 name: 새벽 수집
 on:
-  schedule:
-    - cron: '40 19 * * *' # 04:40 KST
-    - cron: '30 20 * * *' # 05:30 KST, 앞이 실패했을 때만 일한다
+  push:
+    branches: ['claude/collect-*'] # 요약 작업이 오늘 자료가 없을 때 깨운다 (scripts/ready.sh)
+  schedule: # 깃허브 예약은 몇 시간씩 늦기도 해서 여러 번 건다. 이미 수집했으면 바로 끝난다
+    - cron: '47 18 * * *' # 03:47 KST
+    - cron: '43 19 * * *' # 04:43 KST
+    - cron: '37 20 * * *' # 05:37 KST
   workflow_dispatch:
     inputs: { force: { type: boolean, default: false, description: 오늘 것을 다시 수집 } }
 permissions: { contents: write }
@@ -13,6 +16,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with: { ref: main }
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       - run: node scripts/collect.mjs ${{ inputs.force && '--force' || '' }}
@@ -21,3 +25,6 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A raw state && (git diff --cached --quiet || (git commit -qm "수집 $(TZ=Asia/Seoul date +%F)" && git pull -q --rebase && git push -q))
+      - if: always() && startsWith(github.ref_name, 'claude/collect-')
+        run: git push -q origin --delete "$REF"
+        env: { REF: '${{ github.ref_name }}' }

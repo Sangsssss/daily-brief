@@ -19,7 +19,10 @@ export function check(o,pend){
   if(!o||!Array.isArray(o.n))return['n 배열이 없음'];
   o.n.forEach((x,i)=>{const at='n'+i,src=pend.items[x.i];if(!src)return er.push(`${at}: i=${x.i} 없음`);if(seen.has(x.i))er.push(`${at}: i 중복`);seen.add(x.i);
     for(const k in LIM){const v=x[k];if(typeof v!=='string'||!v.trim())er.push(`${at}.${k} 비어 있음`);else if(v.length>over(LIM[k]))er.push(`${at}.${k} ${v.length}자, 최대 ${LIM[k]}`)}
-    const ok=new Set([...nums(src.text),...mk,...MON.flatMap((m,j)=>new RegExp('\\b'+m,'i').test(src.text)?[String(j+1)]:[])]);for(const k of['f','s','t','p','w'])for(const n of nums(String(x[k]||'').replace(/1위/g,'')))if(!ok.has(n))er.push(`${at}.${k} 숫자 ${n} 원문에 없음`);
+    for(const k of['t','p','w'])if(x[k]&&!/[가-힣]/.test(x[k]))er.push(`${at}.${k} 한국어로 써야 함`);
+    if(!Array.isArray(x.v)||!x.v.length||!x.v.every(y=>typeof y==='string'&&/^[\x20-\x7e\u00c0-\u024f–]{2,80}$/.test(y)))er.push(`${at}.v 영어 위키백과 문서 이름 2~3개 배열이어야 함`);
+    if(!Array.isArray(x.e)||x.e.length!==2||!x.e.every(y=>typeof y==='string'&&y.trim())||x.e[0].length>16||x.e[1].length>66)er.push(`${at}.e ["낱말","풀이 50자"] 형식이어야 함`);
+    const ok=new Set([...nums(src.text),...mk,...MON.flatMap((m,j)=>new RegExp('\\b'+m,'i').test(src.text)?[String(j+1)]:[])]);for(const k of['f','s','t','p','w','e'])for(const n of nums(String(x[k]||'').replace(/1위/g,'')))if(!ok.has(n))er.push(`${at}.${k} 숫자 ${n} 원문에 없음`);
     const a=art(x.a);if(!a)er.push(`${at}.a 형식 오류: ${x.a}`);else if(['bars','dots'].includes(a.k))for(const n of nums(x.a))if(!ok.has(n))er.push(`${at}.a 숫자 ${n} 원문에 없음`)});
   for(const g of['kr','world','ai']){const c=o.n.filter(x=>pend.items[x.i]?.g===g).length;if(c!==3)er.push(`${g} ${c}장, 3장이어야 함`)}
   for(const r of pend.needRepo||[])if(typeof o.r?.[r]!=='string'||o.r[r].length>24)er.push(`r.${r} 필요, 최대 18자`);

@@ -20,7 +20,7 @@ export function Pic({u,big,eager}){const s=small(u),[on,setOn]=useState(false),[
 function Home({D,L,O,W,go,open}){
   const dn=doneOf(D.date),cur=Object.keys(MIN).find(k=>!dn[k]),used=Object.keys(MIN).reduce((a,k)=>a+(dn[k]?MIN[k]:0),0),m=D.market?.krw,l=m&&line(m,146,246,28,76),t=g=>D.news.find(n=>n.g===g)?.t||'',ck=k=>dn[k]&&I(OK,17,3),top=D.repos[0];
   return html`<main class="home">
-  <header><h1>${md(D.date)}</h1><div class="when"><span>${dow(D.date)} <b>${cur?ALL-used+'분 남음':'오늘 끝'}</b></span><button type="button" onClick=${open} aria-label="기록 열기"><i class="wk">${Array.from({length:7},(_,k)=>html`<u class=${'g'+lv(add(D.date,k-6))}/>`)}</i>기록</button></div></header>
+  <header><h1>${D.date.replace(/-/g,'.')} <span>${dow(D.date)}</span></h1><div class="when"><button type="button" onClick=${open} aria-label="기록 열기"><i class="wk">${Array.from({length:7},(_,k)=>html`<u class=${'g'+lv(add(D.date,k-6))}/>`)}</i>기록</button></div></header>
   <div class="day"><div class="ruler" aria-hidden="true"><svg viewBox=${`0 0 44 ${ALL*4}`} preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d=${Array.from({length:ALL*4+1},(_,i)=>`M${i%4?32:24} ${i}H40`).join('')}/></svg>${TICK.map(n=>html`<span style=${`top:${n/ALL*100}%`}>${n}</span>`)}<i style=${`height:${used/ALL*100}%`}/></div>
   <div class="blocks">
     <button type="button" class="b blue" style="flex-grow:4" onClick=${()=>go('news',0)}>${l&&html`<svg class="spark" aria-hidden="true" viewBox="0 0 322 164" preserveAspectRatio="xMaxYMin meet"><defs><linearGradient id="fh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C60FF"/><stop offset="1" stop-color="#2036F5"/></linearGradient></defs><path d=${l.d+'L246 112L146 112Z'} fill="url(#fh)"/><path class="draw" pathLength="1" d=${l.d} fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="246" cy=${l.Y(m.p.at(-1))} r="4.5" fill="#fff"/></svg>`}
@@ -31,6 +31,12 @@ function Home({D,L,O,W,go,open}){
     <button type="button" class="b ink" style="flex-grow:6" onClick=${()=>go('game')}><span class="cover"><${Pic} u=${src((D.now?.img||O.img)[0])} eager=${1}/></span><span class="lb"><b>게임</b>${ck('game')}</span><strong class="two1"><span>${O.t}</span>${D.now&&html`<span>${D.now.t}</span>`}</strong></button>
   </div></div></main>`}
 
+// 뉴스 카드: 사진이 있으면 사진이 위, 없으면 그래픽이 위. 넘치면 카드 안에서 내려 본다.
+function Card({n,D}){const[bad,setBad]=useState(false),im=!bad&&n.im,A=html`<${Art} a=${n.a} m=${D.market} t=${n.t}/>`,
+  top=html`<div class="ch"><b>${n.c}</b><${Mark} x=${{k:D.date+n.t,t:n.t,u:n.src[0][1],d:D.date}}/></div>`,num=n.f&&html`<div class=${'fig '+(/[가-힣]/.test(n.f)?'ko ':'')+(n.f.length>7?'long':'')}>${n.f}</div><div class="sub">${n.s}</div>`;
+  return html`${im?html`<div class="hero"><img src=${im.u} alt=${'자료 사진: '+im.at} decoding="async" onError=${()=>setBad(true)}/>${top}<div class="hb">${num}</div></div>`:html`${top}${num}<div class="pic">${A}</div>`}
+    <div class="tx"><h2>${n.t}</h2>${n.p&&html`<p>${n.p}</p>`}</div>${n.w&&html`<div class="why"><small>그래서</small>${n.w}</div>`}${n.e&&html`<div class="why wd"><small>${n.e[0]}</small>${n.e[1]}</div>`}
+    ${im&&n.a.k!=='big'&&html`<div class=${'pic low a-'+n.a.k}>${A}</div>`}${im&&html`<a class="cr" href=${im.pg} target="_blank" rel="noreferrer">자료 사진: ${im.at}. ${im.by}, ${im.lic}</a>`}`}
 function News({D,at,go}){
   const N=D.news,[p,setP]=useState(Math.min(at||0,N.length-1)),tr=useRef(),dr=useRef({});
   const to=n=>{if(n>=N.length){finish(D.date,'news');go('repo')}else if(n>=0)setP(n)};
@@ -40,9 +46,7 @@ function News({D,at,go}){
   const s=N[p].src;
   return html`<main class="news"><div class="tabs">${G.map(([g,l],i)=>html`<button type="button" aria-pressed=${N[p].g===g} onClick=${()=>setP(i*3)}><span>${[0,1,2].map(k=>html`<i class=${i*3+k<=p?'on':''}/>`)}</span>${l}</button>`)}</div>
   <div class="rail" onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${up}><div class="track" ref=${tr} style=${`transform:translateX(calc(${-p}*(var(--cw) + 10px)))`}>
-  ${N.map((n,i)=>html`<article class=${`card ${n.g} ${n.f?'':'plain'}`} aria-hidden=${i!==p} inert=${i!==p}>${Math.abs(i-p)<2&&html`<div class="ch"><b>${n.c}</b><${Mark} x=${{k:D.date+n.t,t:n.t,u:n.src[0][1],d:D.date}}/></div>
-    ${n.f&&html`<div class=${'fig '+(/[가-힣]/.test(n.f)?'ko ':'')+(n.f.length>7?'long':'')}>${n.f}</div><div class="sub">${n.s}</div>`}<div class="pic"><${Art} a=${n.a} m=${D.market} t=${n.t}/></div>
-    <div class="tx"><h2>${n.t}</h2>${n.p&&html`<p>${n.p}</p>`}</div>${n.w&&html`<div class="why"><small>그래서</small>${n.w}</div>`}`}</article>`)}</div></div>
+  ${N.map((n,i)=>html`<article class=${`card ${n.g} ${n.im?'ph':n.f||n.p?'':'plain'}`} aria-hidden=${i!==p} inert=${i!==p}>${Math.abs(i-p)<2&&html`<${Card} n=${n} D=${D}/>`}</article>`)}</div></div>
   <div class="act"><button type="button" class="rd" aria-label="이전" disabled=${!p} onClick=${()=>to(p-1)}>${I('M14.5 5.5L8 12l6.5 6.5')}</button><span class="srcs">${s.map(x=>html`<a href=${x[1]} target="_blank" rel="noreferrer">${x[0]}${I(OUT,15,2.2)}</a>`)}</span><button type="button" class="pill" onClick=${()=>to(p+1)}>${p<N.length-1?'다음':'오픈소스'}${I(AR,18,2.2)}</button></div></main>`}
 
 const Av=({r,s})=>html`<img class="av" src=${`https://github.com/${r.o}.png?size=120`} width=${s} height=${s} alt="" loading="lazy"/>`;
@@ -50,8 +54,8 @@ function Repo({D,go}){
   const[m,setM]=useState(0),[at,setAt]=useState(null),[open,setOpen]=useState(false),pct=r=>r.w/r.tot,ord=[...D.repos].sort((a,b)=>m?pct(b)-pct(a):b.w-a.w),ps=r=>Math.max(1,Math.round(pct(r)*100))+'%',R=at??D.repos[0],k='gh:'+R.o+'/'+R.n;
   return html`<main class="pad"><h1 class="h">오픈소스 Top 10</h1><${Seg} o=${['많이 늘어난','새로 뜬']} i=${m} set=${setM}/><div class="cap">${m?'전체 별 중 이번 주 비율':'7일간 늘어난 별'}</div>
   <div class="rank" style=${`height:${D.repos.length*64+20}px`}>${D.repos.map(r=>{const i=ord.indexOf(r);return html`<button type="button" class=${i?'':'top'} style=${`transform:translateY(${i?18+i*64:0}px);transition-delay:${i*18}ms`} onClick=${()=>{setAt(r);setOpen(true)}}><span class="n">${i+1}${!m&&r.mv?html`<small class=${r.mv==='new'?'new':r.mv>0?'up':'dn'}>${r.mv==='new'?'NEW':(r.mv>0?'▲':'▼')+Math.abs(r.mv)}</small>`:''}</span><${Av} r=${r} s=${42}/><span class="t"><b>${r.n}</b><small>${r.d}</small></span><strong>${m?ps(r):'+'+r.w.toLocaleString('en-US')}</strong></button>`})}</div>
-  <button type="button" class="wide" onClick=${()=>{finish(D.date,'repo');go('learn')}}>지식으로${I(AR,18,2.2)}</button>
-  <${Sheet} open=${open} close=${()=>setOpen(false)} label="저장소 정보"><div class="rh"><${Av} r=${R} s=${60}/><div><h2>${R.n}</h2><small>${R.o}</small></div></div><p class="lead">${R.d}</p>${R.game&&html`<p class="tag">게임 개발에 써볼 만함</p>`}<div class="split"><i style=${`width:${pct(R)*100}%`}/><i/></div><div class="nums"><div class="bl"><b>+${R.w.toLocaleString('en-US')}</b>이번 주</div><div><b>${R.tot.toLocaleString('en-US')}</b>전체 별</div><div><b>${R.lang||'-'}</b>언어</div></div><div class="two"><button type="button" onClick=${()=>save({k,t:R.n,s:R.d,u:'https://github.com/'+R.o+'/'+R.n,d:D.date})}>${isSaved(k)?'저장됨':'저장'}</button><a href=${'https://github.com/'+R.o+'/'+R.n} target="_blank" rel="noreferrer">GitHub에서 보기</a></div><//></main>`}
+  <button type="button" class="wide" onClick=${()=>{finish(D.date,'repo');go('learn')}}>지식으로${I(AR,18,2.2)}</button></main>
+  <${Sheet} open=${open} close=${()=>setOpen(false)} label="저장소 정보"><div class="rh"><${Av} r=${R} s=${60}/><div><h2>${R.n}</h2><small>${R.o}</small></div></div><p class="lead">${R.d}</p>${R.game&&html`<p class="tag">게임 개발에 써볼 만함</p>`}<div class="split"><i style=${`width:${pct(R)*100}%`}/><i/></div><div class="nums"><div class="bl"><b>+${R.w.toLocaleString('en-US')}</b>이번 주</div><div><b>${R.tot.toLocaleString('en-US')}</b>전체 별</div><div><b>${R.lang||'-'}</b>언어</div></div><div class="two"><button type="button" onClick=${()=>save({k,t:R.n,s:R.d,u:'https://github.com/'+R.o+'/'+R.n,d:D.date})}>${isSaved(k)?'저장됨':'저장'}</button><a href=${'https://github.com/'+R.o+'/'+R.n} target="_blank" rel="noreferrer">GitHub에서 보기</a></div><//>`}
 function Sheet({open,close,label,children}){useEffect(()=>{if(!open)return;const k=e=>e.key==='Escape'&&close();addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[open]);
   return html`<div class=${'dim '+(open?'on':'')} onClick=${close}/><section class=${'sheet '+(open?'on':'')} role="dialog" aria-label=${label} aria-hidden=${!open} inert=${!open}><button type="button" class="x" aria-label="닫기" onClick=${close}>${I(X)}</button>${children}</section>`}
 
@@ -109,7 +113,7 @@ export function GameView({g,D,bar,end}){const[z,setZ]=useState(null),k='g:'+(g.i
   ${g.take&&html`<${Sec} t="내 게임에 가져올 것"><p>${g.take}</p><//>`}
   ${g.task&&html`<div class="mission"><h2>미니 과제</h2><p>${g.task}</p><button type="button" aria-pressed=${!!store().task?.[k]} onClick=${()=>task(k,g.t)}>${store().task?.[k]?html`${I(OK,18,2.6)}해봤음`:'해봤음으로 표시'}</button></div>`}<//></div>
   ${g.q&&html`<div class="think"><label for="note">${g.q}</label><textarea id="note" rows="2" placeholder="떠오른 생각" value=${store().note[k]?.v||''} onInput=${e=>note(k,g.t,e.target.value)}/></div>`}
-  <div class="end">${end}</div>${z!==null&&html`<${Zoom} g=${g} at=${z} close=${()=>setZ(null)}/>`}</main>`}
+  <div class="end">${end}</div></main>${z!==null&&html`<${Zoom} g=${g} at=${z} close=${()=>setZ(null)}/>`}`}
 function Game({D,O,go}){const list=[O,D.now].filter(Boolean),[i,setI]=useState(0),last=i===list.length-1;
   return html`<${GameView} key=${i} g=${list[i]} D=${D} bar=${html`<div class="bar"><${Seg} cls="glass" o=${list.map((x,j)=>j?'요즘':'과거')} i=${i} set=${setI}/><${ListBtn} on=${()=>go('list',0,'game')}/></div>`} end=${html`<button type="button" class="wide" onClick=${()=>{if(last){finish(D.date,'game');go('home')}else setI(i+1)}}>${last?'오늘 끝내기':'요즘 게임'}</button>`}/>`}
 
@@ -125,7 +129,7 @@ function App(){
   const[,tick]=useState(0),[B,setB]=useState(null),[D,setD]=useState(null),[err,setErr]=useState(false),[pg,setPg]=useState(route),[box,setBox]=useState(false),last=useRef('');
   useEffect(()=>sub(()=>tick(x=>x+1)),[]);
   const libs=useRef(null),lib=()=>libs.current??=Promise.all(['learn','games','terms'].map(f=>J(`data/${f}.json`))).then(([learn,games,terms])=>setB(b=>({...b,learn,games,terms,full:1}))).catch(()=>{libs.current=null});
-  const load=useCallback(async()=>{try{const h=await J('data/home.json');new Image().src=small(src((h.day.now||h.games[0]).img[0]));await quiet;if(h.idx[0]!==last.current){last.current=h.idx[0];libs.current=null;setB(h);setD(h.day)}setErr(false)}catch{setErr(true)}},[]);
+  const load=useCallback(async()=>{try{const h=await J('data/home.json');new Image().src=small(src((h.day.now||h.games[0]).img[0]));await quiet;const v=h.idx[0]+h.day.ai;if(v!==last.current){last.current=v;libs.current=null;setB(h);setD(h.day)}setErr(false)}catch{setErr(true)}},[]);
   useEffect(()=>{over.then(()=>setTimeout(()=>lib(),900))},[]);
   useEffect(()=>{load();const v=()=>document.visibilityState==='visible'&&load(),h=()=>setPg(p=>{const r=route();return r.s===p.s&&r.arg===p.arg?p:r});document.addEventListener('visibilitychange',v);addEventListener('hashchange',h);return()=>{document.removeEventListener('visibilitychange',v);removeEventListener('hashchange',h)}},[]);
   const go=(s,at=0,arg='')=>{if(arg)lib();setPg({s,at,arg});const h='#'+s+(arg&&'/'+arg);if(location.hash!==h)location.hash=h};

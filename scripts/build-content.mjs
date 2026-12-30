@@ -2,7 +2,7 @@
 import L from'./learn-src.mjs';import G from'./games-src.mjs';import{wr,get,rd}from'./lib.mjs';import{steam}from'./collect.mjs';import*as W from'./terms-src.mjs';
 const deep=(...f)=>Object.assign({},...f.map(x=>rd('scripts/deep/'+x+'.json',{}))),DL=deep('learn-1','learn-2'),DG=deep('games-1','games-2','games-3'),DN=deep('now');
 const bad=[];wr('site/data/learn.json',L.map(([id,f,t,p,viz,use,q,o,a,why])=>{if(o.length!==3||!o[a]||!why)bad.push(id);if(viz.k==='toggle')for(const s of viz.s)for(const r of s[3])if(r.length!==16)bad.push(id+' '+r.length);if(!DL[id])bad.push('지식 상세 없음 '+id);return{id,f,t,p,viz,use,q,o,a,why,...DL[id]}}));
-wr('site/data/terms.json',Object.entries({G:W.G,M:W.M,C:W.C}).flatMap(([g,a])=>a.map(([id,t,en,d,see,bad,good,knob,no,demo],i)=>({g,id,t,en,d,see,bad,good,knob,no,demo,alt:[a[(i+7)%a.length][1],a[(i+13)%a.length][1]]}))));
+wr('site/data/terms.json',Object.entries({G:W.G,M:W.M,C:W.C}).flatMap(([g,a])=>a.map(([id,t,en,d,see,bad,good,knob,no,demo],i)=>({g,id,t,en,d,see,bad,good,knob,no,demo,...(k=>k&&{set:k})(Object.keys(W.SET).find(k=>W.SET[k].includes(id))),alt:[a[(i+7)%a.length][1],a[(i+13)%a.length][1]]}))));
 if(process.argv[2]==='terms')process.exit(0);
 const KEEP=/Creeper/;const old=Object.fromEntries(rd('site/data/games.json',[]).map(g=>[g.id,g])),sl=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const one=async([ref,t,en,y,by,p,why,take,q])=>{const id=sl(en),g={id,t,en,y,by,p,why,take,q,img:(old[id]?.img||[]).every(i=>typeof i==='string')?old[id]?.img||[]:[],...(typeof ref==='number'&&{app:ref})};if(p.length>60||why.length>70||take.length>45||q.length>45)bad.push(`${t} 길이 ${p.length} ${why.length} ${take.length} ${q.length}`);if(g.img.length)return g;

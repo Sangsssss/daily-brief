@@ -9,7 +9,7 @@ export function List({kind,B,go}){
   useEffect(()=>{if(kind==='game')J('data/now.json').then(setN).catch(()=>setN({}))},[]);
   useEffect(()=>{if(el.current)el.current.scrollTop=m.y},[N]);
   const day={};for(const a of B.arc)for(const k of['l/'+a.learn,...a.terms.map(t=>'w/'+t),'g/'+a.old,'n/'+a.now])day[k]??=a.d;
-  const A=kind==='tech'?B.learn.map(l=>({k:'l/'+l.id,t:l.t,s:l.f,c:[l.f],x:l.p+(l.term||[]).join()})):kind==='word'?B.terms.map(w=>({k:'w/'+w.id,t:w.t,s:w.en,c:[CAT[w.g]],x:[w.d,w.bad,w.see,w.no[0]].join()})):[...Object.values(N||{}).map(g=>({k:'n/'+g.app,...meta(g,'요즘')})),...B.games.map(g=>({k:'g/'+g.id,...meta(g,'과거')}))];
+  const A=kind==='tech'?B.learn.map(l=>({k:'l/'+l.id,t:l.t,s:l.f,c:[l.f],x:l.p+(l.term||[]).join()})):kind==='word'?B.terms.map(w=>({k:'w/'+w.id,t:w.t,s:w.en,c:[CAT[w.g],w.set].filter(Boolean),x:[w.d,w.bad,w.see,w.no[0]].join()})):[...Object.values(N||{}).map(g=>({k:'n/'+g.app,...meta(g,'요즘')})),...B.games.map(g=>({k:'g/'+g.id,...meta(g,'과거')}))];
   const cnt=c=>A.filter(x=>x.c.includes(c)).length,cats=[...new Set(A.flatMap(x=>x.c))].sort((a,b)=>('요즘과거'.includes(b)-'요즘과거'.includes(a))||cnt(b)-cnt(a)),q=z(m.q);
   let r=A.filter(x=>(m.all||day[x.k])&&(!m.f||x.c.includes(m.f))&&(!q||z([x.t,x.s,x.x,...x.c].join()).includes(q)));if(!m.all)r=r.sort((a,b)=>day[b.k].localeCompare(day[a.k]));
   return html`<main class="pad list2" ref=${el} onScroll=${e=>{m.y=e.target.scrollTop}}><div class="back"><button type="button" onClick=${()=>go(kind==='game'?'game':'learn')}>${I(BACK,20,2.2)}오늘</button></div><h1 class="h">${KINDS[kind]} 목록</h1>
