@@ -31,12 +31,13 @@ function Home({D,L,O,W,go,open}){
     <button type="button" class="b ink" style="flex-grow:6" onClick=${()=>go('game')}><span class="cover"><${Pic} u=${src((D.now?.img||O.img)[0])} eager=${1}/></span><span class="lb"><b>게임</b>${ck('game')}</span><strong class="two1"><span>${O.t}</span>${D.now&&html`<span>${D.now.t}</span>`}</strong></button>
   </div></div></main>`}
 
-// 뉴스 카드: 사진이 있으면 사진이 위, 없으면 그래픽이 위. 넘치면 카드 안에서 내려 본다.
-function Card({n,D}){const[bad,setBad]=useState(false),im=!bad&&n.im,A=html`<${Art} a=${n.a} m=${D.market} t=${n.t}/>`,
+// 뉴스 카드: 사진이 있으면 사진이 위, 없으면 그래픽이 위. 한 장에 다 들어가도록 넘치면 글자를 줄이고(t1, t2) 끝으로 낱말 풀이를 뺀다(t3).
+function Card({n,D}){const el=useRef(),[bad,setBad]=useState(false),im=!bad&&n.im,A=html`<${Art} a=${n.a} m=${D.market} t=${n.t}/>`,
   top=html`<div class="ch"><b>${n.c}</b><${Mark} x=${{k:D.date+n.t,t:n.t,u:n.src[0][1],d:D.date}}/></div>`,num=n.f&&html`<div class=${'fig '+(/[가-힣]/.test(n.f)?'ko ':'')+(n.f.length>7?'long':'')}>${n.f}</div><div class="sub">${n.s}</div>`;
-  return html`${im?html`<div class="hero"><img src=${im.u} alt=${'자료 사진: '+im.at} decoding="async" onError=${()=>setBad(true)}/>${top}<div class="hb">${num}</div></div>`:html`${top}${num}<div class="pic">${A}</div>`}
+  useEffect(()=>{const b=el.current,fit=()=>{for(let i=0;i<4;i++){b.className='body'+(i?' t'+i:'');if(b.scrollHeight<=b.clientHeight+1)break}};fit();let w=0,h=0;const o=new ResizeObserver(()=>{if(b.clientWidth===w&&b.clientHeight===h)return;w=b.clientWidth;h=b.clientHeight;fit()});o.observe(b);document.fonts?.ready.then(()=>el.current&&fit());return()=>o.disconnect()},[bad]);
+  return html`<div class="body" ref=${el}>${im?html`<div class="hero"><img src=${im.u} alt=${'자료 사진: '+im.at} decoding="async" onError=${()=>setBad(true)}/>${top}<div class="hb">${num}</div></div>`:html`${top}${num}<div class="pic">${A}</div>`}
     <div class="tx"><h2>${n.t}</h2>${n.p&&html`<p>${n.p}</p>`}</div>${n.w&&html`<div class="why"><small>그래서</small>${n.w}</div>`}${n.e&&html`<div class="why wd"><small>${n.e[0]}</small>${n.e[1]}</div>`}
-    ${im&&n.a.k!=='big'&&html`<div class=${'pic low a-'+n.a.k}>${A}</div>`}${im&&html`<a class="cr" href=${im.pg} target="_blank" rel="noreferrer">자료 사진: ${im.at}. ${im.by}, ${im.lic}</a>`}`}
+    ${im&&html`<a class="cr" href=${im.pg} target="_blank" rel="noreferrer">자료 사진: ${im.at}. ${im.by}, ${im.lic}</a>`}</div>`}
 function News({D,at,go}){
   const N=D.news,[p,setP]=useState(Math.min(at||0,N.length-1)),tr=useRef(),dr=useRef({});
   const to=n=>{if(n>=N.length){finish(D.date,'news');go('repo')}else if(n>=0)setP(n)};
@@ -142,4 +143,4 @@ function App(){
   <${Box} open=${box} close=${()=>setBox(false)} idx=${B.idx} cur=${D.date} pick=${async d=>{try{await lib();setD(await J(`data/days/${d}.json`));setBox(false);go('home')}catch{}}} item=${k=>{setBox(false);go('item',0,k)}}/>`}
 export{md};
 render(html`<${App}/>`,document.getElementById('app'));
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&r.update().catch(()=>{}))).catch(()=>{});
