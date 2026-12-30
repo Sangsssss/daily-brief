@@ -1,7 +1,9 @@
-const K='brief1',base={done:{},saved:[],quiz:{},note:{},task:{}};
+const K='brief1',base={done:{},saved:[],quiz:{},note:{},task:{},field:'game'};
 let S;try{S={...base,...JSON.parse(localStorage.getItem(K)||'{}')}}catch{S={...base}}
 const subs=new Set();
 export const store=()=>S;
+// 지식 탭의 분야. 고른 것은 이 기기에만 남는다.
+export const FIELD={game:['게임 개발','알고리즘, 그래픽, 타격감'],app:['앱 만들기','저장, 로그인, 배포를 AI에게 정확히 시키기']};
 export const sub=f=>(subs.add(f),()=>subs.delete(f));
 export function set(o){S={...S,...o};try{localStorage.setItem(K,JSON.stringify(S))}catch{}subs.forEach(f=>f())}
 export const add=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);

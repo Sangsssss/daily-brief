@@ -1,4 +1,4 @@
-import test from'node:test';import assert from'node:assert/strict';import{messages,answer,count,why,loadSdk,saveKey}from'../site/js/claude.js';
+import test from'node:test';import assert from'node:assert/strict';import{messages,answer,system,SYSTEM,count,why,loadSdk,saveKey}from'../site/js/claude.js';
 const fake=(...rs)=>{const calls=[];return{calls,beta:{messages:{stream(p){calls.push(p);const r=rs.shift();return{async*[Symbol.asyncIterator](){yield*r.ev},finalMessage:async()=>r.msg}}}}}};
 const T=t=>({type:'content_block_delta',delta:{type:'text_delta',text:t}});
 test('대화 형식',()=>{const m=messages({ctx:'가</card>나',m:[{r:'u',t:'뭐야'},{r:'a',t:'답'},{r:'u',t:'더'}]});assert.equal(m.length,3);assert.match(m[0].content,/^<card>\n가나\n<\/card>\n\n뭐야$/);assert.equal(m[2].content,'더');
@@ -11,4 +11,5 @@ test('SDK 오류를 알아듣게 바꾼다',async()=>{const A=await loadSdk(),E=
 test('이상한 키는 보내지 않는다',async()=>{assert.match(await saveKey('abc'),/sk-ant-/);assert.match(await saveKey('sk-ant-admin01-xxxxxxxxxxxxxxxxxxxxxxxx'),/관리자/)});
 test('추천 질문: 조사와 모든 글',async()=>{const{j,asks}=await import('../site/js/ask.js'),{rd}=await import('../scripts/lib.mjs');assert.equal(j('러프','을/를'),'러프를');assert.equal(j('댐핑','을/를'),'댐핑을');assert.equal(j('서울','으로/로'),'서울로');assert.equal(j('일몰법','이/가'),'일몰법이');
   const ok=(q,at)=>{assert.ok(q.length>=2&&q.length<=3&&q.every(x=>x&&x.length<=46&&!/undefined|null/.test(x)),at+' '+q.join('|'))};
+  {const a=rd('site/data/app.json');a.learn.forEach(l=>ok(asks.tech(l),l.id));a.terms.forEach(w=>ok(asks.word(w),w.id));ok(asks.words([0,14,28].map(i=>a.terms[i])),'앱 용어')}assert.equal(system('game'),SYSTEM);assert.doesNotMatch(system('app'),/유니티|게임 개발/);
   for(const l of rd('site/data/learn.json'))ok(asks.tech(l),l.id);for(const w of rd('site/data/terms.json'))ok(asks.word(w),w.id);for(const g of[...rd('site/data/games.json'),...Object.values(rd('site/data/now.json'))])ok(asks.game(g),g.t);for(const d of rd('site/data/index.json')){const D=rd('site/data/days/'+d+'.json');D.news.forEach(n=>ok(asks.news(n),n.t));ok(asks.repos(D.repos),d);D.repos.forEach(r=>ok(asks.repo(r),r.n))}});
