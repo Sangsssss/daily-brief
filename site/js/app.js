@@ -1,6 +1,6 @@
 import{html,render,useState,useEffect,useRef,useCallback,useMemo}from'../lib/preact.js';
 import{Art,line,NAME}from'./art.js';import{Viz}from'./viz.js';import{Demo}from'./demo.js';import{List,Item,KINDS}from'./list.js';import{quiet,over}from'./splash.js';
-import{Chat,AskBtn,useCtx}from'./chat.js';import{store,sub,today,MIN,doneOf,finish,isSaved,save,note,task,streak,answer,dueList,add}from'./store.js';
+import{Chat,Fab,AskBtn,useCtx}from'./chat.js';import{store,sub,today,MIN,doneOf,finish,isSaved,save,note,task,streak,answer,dueList,add}from'./store.js';
 export const I=(d,s=22,w=2)=>html`<svg aria-hidden="true" width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=${w} stroke-linecap="round" stroke-linejoin="round"><path d=${d}/></svg>`;
 const AR='M5 12h14M13 6l6 6-6 6',OK='M5 12.5l4.5 4.5L19 7.5',OUT='M8 16L17 7M9 7h8v8',X='M6 6l12 12M18 6L6 18';
 const NAV=[['home','오늘','M6 4v16M6 5h5M6 12h12M6 19h8'],['news','뉴스','M5 8.5h14v11.5H5zM7.5 4.5h9M8.5 12.5h7M8.5 16h4'],['repo','오픈소스','M12 4l2.5 5.2 5.7.8-4.1 4 1 5.7L12 17l-5.1 2.7 1-5.7-4.1-4 5.7-.8z'],['learn','지식','M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z'],['game','게임','M9 4.5h6V9h4.5v6H15v4.5H9V15H4.5V9H9z']];
@@ -49,7 +49,7 @@ function News({D,at,go}){
   return html`<main class="news"><div class="tabs">${G.map(([g,l],i)=>html`<button type="button" aria-pressed=${N[p].g===g} onClick=${()=>setP(i*3)}><span>${[0,1,2].map(k=>html`<i class=${i*3+k<=p?'on':''}/>`)}</span>${l}</button>`)}</div>
   <div class="rail" onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${up}><div class="track" ref=${tr} style=${`transform:translateX(calc(${-p}*(var(--cw) + 10px)))`}>
   ${N.map((n,i)=>html`<article class=${`card ${n.g} ${n.im?'ph':n.f||n.p?'':'plain'}`} aria-hidden=${i!==p} inert=${i!==p}>${Math.abs(i-p)<2&&html`<${Card} n=${n} D=${D}/>`}</article>`)}</div></div>
-  <div class="act"><button type="button" class="rd" aria-label="이전" disabled=${!p} onClick=${()=>to(p-1)}>${I('M14.5 5.5L8 12l6.5 6.5')}</button><span class="srcs">${s.map(x=>html`<a href=${x[1]} target="_blank" rel="noreferrer">${x[0]}${I(OUT,15,2.2)}</a>`)}</span><${AskBtn} cls="row"/><button type="button" class="pill" onClick=${()=>to(p+1)}>${p<N.length-1?'다음':'오픈소스'}${I(AR,18,2.2)}</button></div></main>`}
+  <div class="act"><button type="button" class="rd" aria-label="이전" disabled=${!p} onClick=${()=>to(p-1)}>${I('M14.5 5.5L8 12l6.5 6.5')}</button><span class="srcs">${s.map(x=>html`<a href=${x[1]} target="_blank" rel="noreferrer">${x[0]}${I(OUT,15,2.2)}</a>`)}</span><button type="button" class="pill" onClick=${()=>to(p+1)}>${p<N.length-1?'다음':'오픈소스'}${I(AR,18,2.2)}</button></div></main>`}
 
 const Av=({r,s})=>html`<img class="av" src=${`https://github.com/${r.o}.png?size=120`} width=${s} height=${s} alt="" loading="lazy"/>`;
 function Repo({D,go}){
@@ -141,7 +141,7 @@ function App(){
   const L=B.learn.find(l=>l.id===D.learn)||B.learn[0],O=B.games.find(g=>g.id===D.old)||B.games[0],P={home:Home,news:News,repo:Repo,learn:Learn,game:Game,list:List,item:Item}[pg.s],tab=pg.arg?(/^(game|[gn]\/)/.test(pg.arg)?'game':'learn'):pg.s;
   return html`${need?html`<main class="wait"><i/><i/><i/></main>`:html`<${P} key=${D.date+pg.s+pg.arg} D=${D} L=${L} O=${O} B=${B} all=${B.learn} W=${B.terms} kind=${pg.arg} arg=${pg.arg} at=${pg.at} go=${go} open=${()=>setBox(true)}/>`}
   <nav aria-label="메뉴">${NAV.map(([s,l,d])=>html`<button type="button" aria-current=${s===tab?'page':'false'} onClick=${()=>go(s)}><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d=${d}/></svg>${l}</button>`)}</nav>
-  <${Box} open=${box} close=${()=>setBox(false)} idx=${B.idx} cur=${D.date} pick=${async d=>{try{await lib();setD(await J(`data/days/${d}.json`));setBox(false);go('home')}catch{}}} item=${k=>{setBox(false);go('item',0,k)}}/>${pg.s!=='news'&&html`<${AskBtn} cls="fab"/>`}<${Chat}/>`}
+  <${Box} open=${box} close=${()=>setBox(false)} idx=${B.idx} cur=${D.date} pick=${async d=>{try{await lib();setD(await J(`data/days/${d}.json`));setBox(false);go('home')}catch{}}} item=${k=>{setBox(false);go('item',0,k)}}/><${Fab}/><${Chat}/>`}
 export{md};
 render(html`<${App}/>`,document.getElementById('app'));
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&r.update().catch(()=>{}))).catch(()=>{});
