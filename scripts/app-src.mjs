@@ -1,5 +1,5 @@
 // '앱 만들기' 분야 원고. 개발자가 아니어도 AI와 함께 앱을 만드는 사람이 읽는다.
-// node scripts/build-content.mjs terms 로 site/data/app.json 을 만든다.
+// node scripts/build-content.mjs terms 로 site/data/f-app.json 을 만든다.
 const D='데이터',B='보안',H='화면',V='서버',R='출시';
 const seq=(a,b,...m)=>({k:'seq',a,b,m}),tog=(...s)=>({k:'toggle',s}),flow=(n,...s)=>({k:'flow',n,s}),code=(...s)=>({k:'code',s});
 // [id, 분야, 제목, 한 줄, 그림, 쓰이는 곳, 퀴즈, 보기, 답, 해설, 상세]

@@ -14,6 +14,7 @@
 - 앱 만들기 분야 원고(기술, 용어): `scripts/app-src.mjs` → `node scripts/build-content.mjs terms`. 분야는 홈의 설정에서 고르고, 그날의 글은 화면에서 날짜로 정한다.
 - 개발 기초 원고: `scripts/dev-src.mjs`(기술 글은 게임 개발 분야와 함께 쓴다), 디자인 원고: `scripts/design-src.mjs`, 돈 버는 구조 원고(분석 탭): `scripts/money-src.mjs` → 같은 명령.
 - 앱 뜯어보기 원고(분석 탭): `scripts/study-src.mjs` → 같은 명령. 사실은 출처를 달고 해석과 나눠 쓴다. 앱 화면 사진은 쓰지 않는다.
+- 추가 원고(석 달치): `scripts/more/1/`, 요즘 게임은 `scripts/deep/now-*.json`. 쓰는 법은 `scripts/more/GUIDE.md`, 검사는 `node scripts/check-more.mjs`. 더 넣을 때는 `scripts/more/2/`처럼 새 폴더에 둔다. 있던 폴더에 끼우면 지난 날의 글이 바뀐다.
 - 용어 원고: `scripts/terms-src.mjs` → `node scripts/build-content.mjs terms`, 움직이는 그림은 `site/js/demo.js`
 - 검사: `node --test`. 요약에 원문에 없는 숫자가 있으면 그 카드는 버린다.
 - 뉴스 출처는 저작권 고지에 AI 이용 금지가 없는 곳만 쓴다. 기사 본문은 저장하지 않고 원문 링크를 단다.

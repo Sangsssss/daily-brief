@@ -1,5 +1,5 @@
 // '개발 기초' 분야 원고. 기술 글은 learn-src.mjs 의 것을 함께 쓰고, 쓰이는 곳만 일반 개발에 맞게 바꾼다. 여기 없는 글(게임 전용)은 나오지 않는다.
-// node scripts/build-content.mjs terms 로 site/data/app.json 에 들어간다.
+// node scripts/build-content.mjs terms 로 site/data/f-dev.json 에 들어간다.
 export const USE={
 cache:'큰 표를 훑는 통계 처리에서 값이 붙어 있는 배열이 빠른 이유다.',handshake:'HTTP 요청도 연결이 없으면 이 과정부터 거친다. 그래서 연결을 재사용한다.',index:'이메일로 회원 한 명을 찾는 로그인 조회에서 차이가 크다.',composition:'알림 기능에 메일, 문자, 푸시를 골라 끼우는 식으로 쓴다.',binary:'정렬된 로그에서 특정 시각을 찾거나, 버그가 생긴 커밋을 찾는 git bisect에 쓴다.',
 thread:'브라우저는 탭을 여러 프로세스로 나눠 한 탭의 문제가 덜 번지게 한다.',udp:'화상 통화와 DNS 조회처럼 늦은 답보다 빠른 답이 중요한 곳에 쓴다.',tx:'주문을 저장하고 재고를 빼는 일을 하나로 묶는다.',poly:'카드, 계좌 이체, 포인트 결제를 같은 pay 호출로 다룬다.',hash:'파이썬의 dict와 자바의 HashMap이 이 구조다.',

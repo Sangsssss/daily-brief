@@ -1,4 +1,4 @@
-// '앱 뜯어보기' 원고. node scripts/build-content.mjs terms 로 site/data/app.json 에 들어간다.
+// '앱 뜯어보기' 원고. node scripts/build-content.mjs terms 로 site/data/s-app.json 에 들어간다.
 // fact 는 출처로 확인한 것만, why 는 글쓴이의 해석만 적는다. 앱 화면 사진은 쓰지 않고 단순한 그림(viz)으로 보여 준다.
 const seq=(a,b,...m)=>({k:'seq',a,b,m}),tog=(...s)=>({k:'toggle',s}),flow=(n,...s)=>({k:'flow',n,s});
 export default[
