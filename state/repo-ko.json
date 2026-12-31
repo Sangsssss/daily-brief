@@ -11,5 +11,7 @@
  "0x0funky/agent-sprite-forge": "말로 만드는 2D 게임 그림",
  "NVIDIA/NOCA": "컴퓨터를 조작하는 AI 에이전트",
  "thisnick/agent-wechat": "위챗 대체 클라이언트와 API",
- "BaaRai/ARTEX": "AI 자율 침투 테스트 도구"
+ "BaaRai/ARTEX": "AI 자율 침투 테스트 도구",
+ "ccch1mneyyy/dsh-Go": "휴대폰에서 에이전트 실행·조작",
+ "pingdotgg/t3code": "휴대폰에서 코딩 에이전트를 조작"
 }
